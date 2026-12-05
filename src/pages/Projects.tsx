@@ -11,8 +11,8 @@ const categories = ["All", ...researchAreas.map(a => a.title)] as const;
 const statuses = ["All", "Ongoing", "Completed"] as const;
 
 export function Projects() {
-  const [selectedCategory, setSelectedCategory] = useState(categories[0]);
-  const [selectedStatus, setSelectedStatus] = useState(statuses[0]);
+  const [selectedCategory, setSelectedCategory] = useState<typeof categories[number]>(categories[0]);
+  const [selectedStatus, setSelectedStatus] = useState<typeof statuses[number]>(statuses[0]);
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredProjects = useMemo(() => {

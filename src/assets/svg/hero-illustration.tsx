@@ -12,7 +12,6 @@ export function HeroIllustration({
   ariaLabel = "NEXUS Research Laboratory - An interdisciplinary research environment connecting robotics, embedded systems, intelligent sensing, artificial intelligence, and renewable energy",
   ...props
 }: HeroIllustrationProps) {
-  const uid = useId().replace(/:/g, "");
 
   const uid = useId().replace(/:/g, "");
 

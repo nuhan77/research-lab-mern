@@ -28,7 +28,7 @@ const categoryIcons = {
 } as const;
 
 export function Facilities() {
-  const [selectedCategory, setSelectedCategory] = useState(facilityCategories[0]);
+const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredFacilities = useMemo(() => {

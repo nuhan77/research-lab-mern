@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import {Link} from "react-router-dom";
 import { useState, useEffect } from "react";
-import { ArrowRight, ChevronRight, ExternalLink, Award, Users, FlaskConical, BookOpen, GitBranch } from "lucide-react";
+import { ArrowRight, ChevronRight, ExternalLink, Award, Users, BookOpen, GitBranch } from "lucide-react";
 import { HeroIllustration } from "@/assets/svg/hero-illustration";
 import { ResearchIcon } from "@/assets/svg/research-icons";
 import { labInfo } from "@/data/lab";
@@ -10,7 +10,6 @@ import { projects } from "@/data/projects";
 import { publications } from "@/data/publications";
 import { people } from "@/data/people";
 import { news } from "@/data/news";
-import { LogoWordmark } from "@/assets/svg/logo";
 
 const featuredProjects = projects.filter(p => p.featured).slice(0, 3);
 const featuredPublications = publications.filter(p => p.featured).slice(0, 3);

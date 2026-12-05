@@ -123,7 +123,7 @@ export function FacilityDetail() {
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {facility.images.map((img, index) => (
+                  {facility.images.map((_img, index) => (
                     <motion.div
                       key={index}
                       initial={{ opacity: 0, scale: 0.95 }}

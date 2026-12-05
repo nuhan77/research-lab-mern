@@ -1,6 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { ChevronLeft, BookOpen, GitBranch, Users, Award, ExternalLink, Calendar, Tag, DollarSign, Zap } from "lucide-react";
+import { ChevronLeft, BookOpen, GitBranch, Users, Award, ExternalLink, Calendar, Zap } from "lucide-react";
 import { projects } from "@/data/projects";
 import { publications } from "@/data/publications";
 import { people } from "@/data/people";

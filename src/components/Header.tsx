@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
-import {Link} from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X, Sun, Moon, ChevronDown, Search } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
@@ -19,6 +20,7 @@ export function Header() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
+
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -30,6 +32,7 @@ export function Header() {
         setOpenDropdown(null);
       }
     };
+
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
@@ -38,18 +41,30 @@ export function Header() {
     setOpenDropdown(openDropdown === key ? null : key);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
-      setIsMobileMenuOpen(false);
-      setOpenDropdown(null);
-      setIsSearchOpen(false);
-    }
+  const closeOnEscape = () => {
+    setIsMobileMenuOpen(false);
+    setOpenDropdown(null);
+    setIsSearchOpen(false);
   };
 
+  // Native browser keyboard event
   useEffect(() => {
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    const handleDocumentKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        closeOnEscape();
+      }
+    };
+
+    document.addEventListener("keydown", handleDocumentKeyDown);
+    return () => document.removeEventListener("keydown", handleDocumentKeyDown);
   }, []);
+
+  // React keyboard event
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key === "Escape") {
+      closeOnEscape();
+    }
+  };
 
   return (
     <header
@@ -72,7 +87,11 @@ export function Header() {
             className="flex items-center gap-3 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] rounded-md -ml-1"
             aria-label="NEXUS Research Laboratory - Home"
           >
-            <LogoIcon variant={theme === "dark" ? "light" : "default"} size={36} aria-hidden="true" />
+            <LogoIcon
+              variant={theme === "dark" ? "light" : "default"}
+              size={36}
+              aria-hidden="true"
+            />
             <span className="hidden sm:block font-serif text-xl md:text-2xl font-medium text-[var(--text-primary)] tracking-tight">
               NEXUS
             </span>
@@ -109,7 +128,9 @@ export function Header() {
                   >
                     {item.label}
                     <ChevronDown
-                      className={`w-4 h-4 transition-transform duration-200 ${openDropdown === item.key ? "rotate-180" : ""}`}
+                      className={`w-4 h-4 transition-transform duration-200 ${
+                        openDropdown === item.key ? "rotate-180" : ""
+                      }`}
                       aria-hidden="true"
                     />
                   </button>
@@ -120,7 +141,10 @@ export function Header() {
                         initial={{ opacity: 0, y: -8, scaleY: 0.95 }}
                         animate={{ opacity: 1, y: 0, scaleY: 1 }}
                         exit={{ opacity: 0, y: -8, scaleY: 0.95 }}
-                        transition={{ duration: 0.15, ease: [0.25, 0.46, 0.45, 0.94] }}
+                        transition={{
+                          duration: 0.15,
+                          ease: [0.25, 0.46, 0.45, 0.94],
+                        }}
                         className="absolute top-full left-0 mt-1 min-w-[220px] rounded-xl bg-[var(--bg-primary)] border border-[var(--border-primary)] shadow-lg py-2 overflow-hidden"
                         role="menu"
                       >
@@ -129,6 +153,7 @@ export function Header() {
                             {item.label}
                           </p>
                         </div>
+
                         {item.children.map((child) => (
                           <Link
                             key={child.key}
@@ -183,7 +208,11 @@ export function Header() {
               aria-controls="mobile-menu"
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
             >
-              {isMobileMenuOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
+              {isMobileMenuOpen ? (
+                <X className="w-6 h-6" aria-hidden="true" />
+              ) : (
+                <Menu className="w-6 h-6" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
@@ -196,7 +225,10 @@ export function Header() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+              transition={{
+                duration: 0.2,
+                ease: [0.25, 0.46, 0.45, 0.94],
+              }}
               className="lg:hidden overflow-hidden border-t border-[var(--border-primary)] bg-[var(--bg-primary)]"
             >
               <div className="px-4 py-4 space-y-1">
@@ -224,10 +256,13 @@ export function Header() {
                       >
                         {item.label}
                         <ChevronDown
-                          className={`w-5 h-5 transition-transform duration-200 ${openDropdown === item.key ? "rotate-180" : ""}`}
+                          className={`w-5 h-5 transition-transform duration-200 ${
+                            openDropdown === item.key ? "rotate-180" : ""
+                          }`}
                           aria-hidden="true"
                         />
                       </button>
+
                       <AnimatePresence>
                         {openDropdown === item.key && item.children && (
                           <motion.div
@@ -278,7 +313,10 @@ export function Header() {
               initial={{ opacity: 0, y: -20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -20, scale: 0.95 }}
-              transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+              transition={{
+                duration: 0.2,
+                ease: [0.25, 0.46, 0.45, 0.94],
+              }}
               className="w-full max-w-2xl bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl shadow-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
@@ -286,7 +324,10 @@ export function Header() {
                 <label htmlFor="search-input" className="sr-only">
                   Search NEXUS Lab
                 </label>
-                <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-[var(--text-tertiary)]" aria-hidden="true" />
+                <Search
+                  className="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-[var(--text-tertiary)]"
+                  aria-hidden="true"
+                />
                 <input
                   id="search-input"
                   type="search"
@@ -303,9 +344,14 @@ export function Header() {
                   <X className="w-6 h-6" aria-hidden="true" />
                 </button>
               </div>
+
               <div className="border-t border-[var(--border-primary)] px-6 py-4">
                 <p className="text-sm text-[var(--text-tertiary)]">
-                  Press <kbd className="px-2 py-0.5 bg-[var(--bg-tertiary)] border border-[var(--border-primary)] rounded text-[var(--text-secondary)] font-mono">Esc</kbd> to close
+                  Press{" "}
+                  <kbd className="px-2 py-0.5 bg-[var(--bg-tertiary)] border border-[var(--border-primary)] rounded text-[var(--text-secondary)] font-mono">
+                    Esc
+                  </kbd>{" "}
+                  to close
                 </p>
               </div>
             </motion.div>

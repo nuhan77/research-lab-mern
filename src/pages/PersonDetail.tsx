@@ -117,7 +117,9 @@ export function PersonDetail() {
                       <div key={index} className="border-l-2 border-[var(--accent-primary)] pl-6">
                         <dt className="font-medium text-[var(--text-primary)]">{edu.degree}</dt>
                         <dd className="text-[var(--text-secondary)]">{edu.institution}</dd>
-                        <dd className="text-sm text-[var(--text-tertiary)]">{edu.year}{edu.status ? ` (${edu.status})` : ""}</dd>
+                        <dd className="text-sm text-[var(--text-tertiary)]">
+                          {edu.year}{(edu as { status?: string }).status ? ` (${(edu as { status?: string }).status})` : ""}
+                        </dd>
                       </div>
                     ))}
                   </dl>

@@ -17,7 +17,7 @@ const categoryIcons = {
 } as const;
 
 export function News() {
-  const [selectedCategory, setSelectedCategory] = useState(newsCategories[0]);
+  const [selectedCategory, setSelectedCategory] = useState<typeof newsCategories[number]>(newsCategories[0]);
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredNews = useMemo(() => {
