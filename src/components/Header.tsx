@@ -160,7 +160,7 @@ export function Header() {
             {/* Animated underline indicator */}
             {indicator && (
               <motion.div
-                className="absolute bottom-0 h-0.5 bg-[var(--accent-primary)] rounded-full"
+                className="absolute bottom-0 h-1 bg-[var(--accent-primary)] rounded-full"
                 initial={false}
                 animate={{ left: indicator.left, width: indicator.width }}
                 transition={{ type: "spring", stiffness: 500, damping: 40, mass: 0.6 }}
