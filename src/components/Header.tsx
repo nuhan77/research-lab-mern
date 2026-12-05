@@ -57,9 +57,11 @@ export function Header() {
 
       const elRect = el.getBoundingClientRect();
       const containerRect = container.getBoundingClientRect();
+      // Extend the line a little on each side (x-axis) so it's wider than the text
+      const xExtension = 12;
       setIndicator({
-        left: elRect.left - containerRect.left,
-        width: elRect.width,
+        left: elRect.left - containerRect.left - xExtension / 2,
+        width: elRect.width + xExtension,
       });
     };
 
@@ -160,7 +162,7 @@ export function Header() {
             {/* Animated underline indicator */}
             {indicator && (
               <motion.div
-                className="absolute bottom-0 h-1 bg-[var(--accent-primary)] rounded-full"
+                className="absolute bottom-0 h-0.5 bg-[var(--accent-primary)] rounded-full"
                 initial={false}
                 animate={{ left: indicator.left, width: indicator.width }}
                 transition={{ type: "spring", stiffness: 500, damping: 40, mass: 0.6 }}
