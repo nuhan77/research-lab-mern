@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X, Sun, Moon, ChevronDown, Search } from "lucide-react";
@@ -14,11 +14,11 @@ export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isInitialized, setIsInitialized] = useState(false);
-  const [prevActiveKey, setPrevActiveKey] = useState<string>("home");
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
-  const navRefs = useRef<Map<string, HTMLAnchorElement | HTMLButtonElement>>(new Map());
+  const navRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const navContainerRef = useRef<HTMLDivElement>(null);
 
   const getActiveKey = (pathname: string): string => {
     // First, try exact matches
@@ -45,17 +45,34 @@ export function Header() {
   };
 
   const activeKey = getActiveKey(location.pathname);
-  const activeRef = navRefs.current.get(activeKey);
 
-  // Track previous active key and mark as initialized after first render
-  useEffect(() => {
-    if (!isInitialized) {
-      setPrevActiveKey(activeKey);
-      setIsInitialized(true);
-    } else if (activeKey !== prevActiveKey) {
-      setPrevActiveKey(activeKey);
+  // Measure the active nav label and position the underline against the
+  // nav container. Using getBoundingClientRect avoids offsetLeft being
+  // relative to the dropdown wrapper instead of the nav container.
+  useLayoutEffect(() => {
+    const updateIndicator = () => {
+      const el = navRefs.current.get(activeKey);
+      const container = navContainerRef.current;
+      if (!el || !container) return;
+
+      const elRect = el.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      setIndicator({
+        left: elRect.left - containerRect.left,
+        width: elRect.width,
+      });
+    };
+
+    updateIndicator();
+
+    window.addEventListener("resize", updateIndicator);
+    // Re-measure once web fonts have loaded (widths can change)
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(updateIndicator).catch(() => {});
     }
-  }, [activeKey, isInitialized, prevActiveKey]);
+
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [activeKey]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -139,37 +156,34 @@ export function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex lg:items-center lg:gap-1 relative">
+          <div ref={navContainerRef} className="hidden lg:flex lg:items-center lg:gap-1 relative">
             {/* Animated underline indicator */}
-            <AnimatePresence mode="wait">
+            {indicator && (
               <motion.div
-                key={isInitialized ? activeKey : prevActiveKey}
-                layoutId="activeNavIndicator"
                 className="absolute bottom-0 h-0.5 bg-[var(--accent-primary)] rounded-full"
-                style={{
-                  width: (isInitialized ? activeRef : navRefs.current.get(prevActiveKey))?.offsetWidth ?? 0,
-                  left: (isInitialized ? activeRef : navRefs.current.get(prevActiveKey))?.offsetLeft ?? 0,
-                }}
-                transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-                animate={{ opacity: 1 }}
                 initial={false}
+                animate={{ left: indicator.left, width: indicator.width }}
+                transition={{ type: "spring", stiffness: 500, damping: 40, mass: 0.6 }}
                 aria-hidden="true"
               />
-            </AnimatePresence>
+            )}
 
             {navItems.map((item) => {
               if (item.type === "link") {
                 return (
                   <Link
                     key={item.key}
-                    ref={(el) => {
-                      if (el) navRefs.current.set(item.key, el);
-                      else navRefs.current.delete(item.key);
-                    }}
                     to={item.href}
                     className="relative px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] z-10"
                   >
-                    {item.label}
+                    <span
+                      ref={(el) => {
+                        if (el) navRefs.current.set(item.key, el);
+                        else navRefs.current.delete(item.key);
+                      }}
+                    >
+                      {item.label}
+                    </span>
                   </Link>
                 );
               }
@@ -182,17 +196,20 @@ export function Header() {
                   onMouseLeave={() => setOpenDropdown(null)}
                 >
                   <button
-                    ref={(el) => {
-                      if (el) navRefs.current.set(item.key, el);
-                      else navRefs.current.delete(item.key);
-                    }}
                     type="button"
                     className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] z-10"
                     aria-haspopup="true"
                     aria-expanded={openDropdown === item.key}
                     aria-label={`${item.label} menu`}
                   >
-                    {item.label}
+                    <span
+                      ref={(el) => {
+                        if (el) navRefs.current.set(item.key, el);
+                        else navRefs.current.delete(item.key);
+                      }}
+                    >
+                      {item.label}
+                    </span>
                     <ChevronDown
                       className={`w-4 h-4 transition-transform duration-200 ${
                         openDropdown === item.key ? "rotate-180" : ""
