@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X, Sun, Moon, ChevronDown, Search } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
@@ -14,7 +14,36 @@ export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [prevActiveKey, setPrevActiveKey] = useState<string>("home");
   const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
+  const navRefs = useRef<Map<string, HTMLAnchorElement | HTMLButtonElement>>(new Map());
+
+  const getActiveKey = (pathname: string): string => {
+    for (const item of navItems) {
+      if (item.type === "link" && item.href === pathname) {
+        return item.key;
+      }
+      if (item.type === "dropdown" && pathname.startsWith(item.href)) {
+        return item.key;
+      }
+    }
+    return "home";
+  };
+
+  const activeKey = getActiveKey(location.pathname);
+  const activeRef = navRefs.current.get(activeKey);
+
+  // Track previous active key and mark as initialized after first render
+  useEffect(() => {
+    if (!isInitialized) {
+      setPrevActiveKey(activeKey);
+      setIsInitialized(true);
+    } else if (activeKey !== prevActiveKey) {
+      setPrevActiveKey(activeKey);
+    }
+  }, [activeKey, isInitialized, prevActiveKey]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -98,14 +127,35 @@ export function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex lg:items-center lg:gap-1">
+          <div className="hidden lg:flex lg:items-center lg:gap-1 relative">
+            {/* Animated underline indicator */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={isInitialized ? activeKey : prevActiveKey}
+                layoutId="activeNavIndicator"
+                className="absolute bottom-0 h-0.5 bg-[var(--accent-primary)] rounded-full"
+                style={{
+                  width: (isInitialized ? activeRef : navRefs.current.get(prevActiveKey))?.offsetWidth ?? 0,
+                  left: (isInitialized ? activeRef : navRefs.current.get(prevActiveKey))?.offsetLeft ?? 0,
+                }}
+                transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+                animate={{ opacity: 1 }}
+                initial={false}
+                aria-hidden="true"
+              />
+            </AnimatePresence>
+
             {navItems.map((item) => {
               if (item.type === "link") {
                 return (
                   <Link
                     key={item.key}
+                    ref={(el) => {
+                      if (el) navRefs.current.set(item.key, el);
+                      else navRefs.current.delete(item.key);
+                    }}
                     to={item.href}
-                    className="px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 rounded-lg hover:bg-[var(--bg-tertiary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
+                    className="relative px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] z-10"
                   >
                     {item.label}
                   </Link>
@@ -120,8 +170,12 @@ export function Header() {
                   onMouseLeave={() => setOpenDropdown(null)}
                 >
                   <button
+                    ref={(el) => {
+                      if (el) navRefs.current.set(item.key, el);
+                      else navRefs.current.delete(item.key);
+                    }}
                     type="button"
-                    className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 rounded-lg hover:bg-[var(--bg-tertiary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
+                    className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] z-10"
                     aria-haspopup="true"
                     aria-expanded={openDropdown === item.key}
                     aria-label={`${item.label} menu`}
@@ -158,7 +212,7 @@ export function Header() {
                           <Link
                             key={child.key}
                             to={child.href}
-                            className="block px-3 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors duration-150"
+                            className="block px-3 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors duration-150 rounded-lg"
                             role="menuitem"
                             onClick={() => setOpenDropdown(null)}
                           >
@@ -178,7 +232,7 @@ export function Header() {
             {/* Search Button */}
             <button
               type="button"
-              className="hidden sm:flex p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
+              className="hidden sm:flex p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Open search"
             >
@@ -189,7 +243,7 @@ export function Header() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
+              className="p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
               aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
             >
               {theme === "light" ? (
@@ -202,7 +256,7 @@ export function Header() {
             {/* Mobile Menu Button */}
             <button
               type="button"
-              className="lg:hidden p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
+              className="lg:hidden p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-menu"
@@ -238,7 +292,7 @@ export function Header() {
                       <Link
                         key={item.key}
                         to={item.href}
-                        className="block px-3 py-3 text-base font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors duration-150"
+                        className="block px-3 py-3 text-base font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-150 rounded-lg"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
                         {item.label}
@@ -250,7 +304,7 @@ export function Header() {
                     <div key={item.key}>
                       <button
                         type="button"
-                        className="w-full flex items-center justify-between px-3 py-3 text-base font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors duration-150"
+                        className="w-full flex items-center justify-between px-3 py-3 text-base font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-150 rounded-lg"
                         onClick={() => handleDropdownToggle(item.key)}
                         aria-expanded={openDropdown === item.key}
                       >
