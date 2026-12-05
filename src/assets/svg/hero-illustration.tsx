@@ -3,6 +3,7 @@ import { useId, type SVGProps } from "react";
 
 export interface HeroIllustrationProps extends SVGProps<SVGSVGElement> {
   animated?: boolean;
+  ariaLabel?: string;
 }
 
 export function HeroIllustration({
@@ -11,6 +12,8 @@ export function HeroIllustration({
   ariaLabel = "NEXUS Research Laboratory - An interdisciplinary research environment connecting robotics, embedded systems, intelligent sensing, artificial intelligence, and renewable energy",
   ...props
 }: HeroIllustrationProps) {
+  const uid = useId().replace(/:/g, "");
+
   const uid = useId().replace(/:/g, "");
 
   return (

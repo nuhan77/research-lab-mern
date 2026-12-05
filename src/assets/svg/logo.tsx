@@ -3,6 +3,7 @@ import type { SVGProps } from "react";
 export interface LogoProps extends SVGProps<SVGSVGElement> {
   variant?: "default" | "monochrome" | "light";
   size?: number;
+  ariaLabel?: string;
 }
 
 export function Logo({
