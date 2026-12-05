@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-navy-950: #0a0f1a;
+  --color-navy-900: #0f172a;
+  --color-navy-800: #1e293b;
+  --color-navy-700: #334155;
+  --color-navy-600: #475569;
+  --color-navy-500: #64748b;
+  --color-navy-400: #94a3b8;
+  --color-navy-300: #cbd5e1;
+  --color-navy-200: #e2e8f0;
+  --color-navy-100: #f1f5f9;
+  --color-navy-50: #f8fafc;
+
+  --color-teal-900: #0d4f4e;
+  --color-teal-800: #0f5f5e;
+  --color-teal-700: #11706f;
+  --color-teal-600: #148583;
+  --color-teal-500: #14b8a6;
+  --color-teal-400: #2dd4bf;
+  --color-teal-300: #5eead4;
+  --color-teal-200: #99f6e4;
+  --color-teal-100: #ccfbf1;
+  --color-teal-50: #f0fdfa;
+
+  --color-warm-white: #fafaf9;
+  --color-warm-100: #f5f5f4;
+  --color-warm-200: #e7e5e4;
+  --color-warm-300: #d6d3d1;
+  --color-warm-400: #a8a29e;
+  --color-warm-500: #78716c;
+  --color-warm-600: #57534e;
+  --color-warm-700: #44403c;
+  --color-warm-800: #292524;
+  --color-warm-900: #1c1917;
+  --color-warm-950: #0c0a09;
+
+  --color-gold-500: #d4a843;
+  --color-gold-400: #e8c56e;
+  --color-gold-300: #f0d998;
+
+  --animate-duration-fast: 150ms;
+  --animate-duration-normal: 300ms;
+  --animate-duration-slow: 500ms;
+  --animate-duration-slower: 800ms;
+
+  --animate-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --animate-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@layer base {
+  :root {
+    --bg-primary: var(--color-warm-white);
+    --bg-secondary: var(--color-warm-100);
+    --bg-tertiary: var(--color-warm-200);
+    --text-primary: var(--color-navy-950);
+    --text-secondary: var(--color-navy-700);
+    --text-tertiary: var(--color-navy-500);
+    --accent-primary: var(--color-teal-600);
+    --accent-secondary: var(--color-teal-500);
+    --border-primary: var(--color-warm-200);
+    --border-secondary: var(--color-warm-300);
+  }
+
+  .dark {
+    --bg-primary: var(--color-navy-950);
+    --bg-secondary: var(--color-navy-900);
+    --bg-tertiary: var(--color-navy-800);
+    --text-primary: var(--color-warm-50);
+    --text-secondary: var(--color-warm-300);
+    --text-tertiary: var(--color-warm-400);
+    --accent-primary: var(--color-teal-400);
+    --accent-secondary: var(--color-teal-300);
+    --border-primary: var(--color-navy-700);
+    --border-secondary: var(--color-navy-600);
+  }
+
+  * {
+    @apply border-[var(--border-primary)];
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    @apply bg-[var(--accent-primary)] text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[var(--bg-primary)];
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-in {
+    animation: animate-in var(--animate-duration-normal) var(--animate-ease-out) forwards;
+  }
+
+  .animate-in-slow {
+    animation: animate-in var(--animate-duration-slower) var(--animate-ease-out) forwards;
+  }
+
+  @keyframes animate-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .stagger-1 { animation-delay: 0ms; }
+  .stagger-2 { animation-delay: 100ms; }
+  .stagger-3 { animation-delay: 200ms; }
+  .stagger-4 { animation-delay: 300ms; }
+  .stagger-5 { animation-delay: 400ms; }
+  .stagger-6 { animation-delay: 500ms; }
+  .stagger-7 { animation-delay: 600ms; }
+  .stagger-8 { animation-delay: 700ms; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-in,
+    .animate-in-slow {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .stagger-1, .stagger-2, .stagger-3, .stagger-4, .stagger-5, .stagger-6, .stagger-7, .stagger-8 {
+      animation-delay: 0ms !important;
+    }
+  }
+}
