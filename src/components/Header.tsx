@@ -21,15 +21,27 @@ export function Header() {
   const navRefs = useRef<Map<string, HTMLAnchorElement | HTMLButtonElement>>(new Map());
 
   const getActiveKey = (pathname: string): string => {
+    // First, try exact matches
     for (const item of navItems) {
-      if (item.type === "link" && item.href === pathname) {
-        return item.key;
-      }
-      if (item.type === "dropdown" && pathname.startsWith(item.href)) {
+      if (item.href === pathname) {
         return item.key;
       }
     }
-    return "home";
+
+    // Then try prefix matches (longest first for most specific match)
+    // Exclude "/" from prefix matching since everything starts with "/"
+    const sortedItems = [...navItems]
+      .filter((item) => item.href !== "/")
+      .sort((a, b) => b.href.length - a.href.length);
+
+    for (const item of sortedItems) {
+      if (pathname.startsWith(item.href)) {
+        return item.key;
+      }
+    }
+
+    // Fall back to "more" for unmatched routes
+    return "more";
   };
 
   const activeKey = getActiveKey(location.pathname);
