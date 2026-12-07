@@ -15,11 +15,13 @@ export function Footer() {
 
   const footerLinks = {
     research: [
-      { label: "Intelligent Robotics", href: "/research/intelligent-robotics" },
-      { label: "Embedded Systems & IoT", href: "/research/embedded-iot" },
-      { label: "Intelligent Sensing", href: "/research/intelligent-sensing" },
+      { label: "Smart Microfluidic Systems", href: "/research/smart-microfluidic-systems" },
+      { label: "Microactuators", href: "/research/microactuator" },
+      { label: "Energy Harvesting", href: "/research/energy-harvesting" },
+      { label: "Research and Innovation", href: "/research/research-innovation" },
+      { label: "Training and Capacity Building", href: "/research/training-capacity-building" },
+      { label: "Image Processing & Computer Vision", href: "/research/image-processing" },
       { label: "AI & Machine Learning", href: "/research/ai-ml" },
-      { label: "Power & Renewable Energy", href: "/research/power-renewable" },
     ],
     resources: [
       { label: "Projects", href: "/projects" },

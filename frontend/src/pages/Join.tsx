@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { ArrowRight, Users, Award, BookOpen, CheckCircle, Clock, Mail, MapPin, Calendar } from "lucide-react";
-import { researchAreas } from "@/data/research";
+import researchAreas from "@/data/research-areas.json";
 
 const positions = [
   {
@@ -152,7 +152,7 @@ export function Join() {
               <div className="space-y-3">
                 {researchAreas.map((area) => (
                   <div key={area.id} className="p-4 bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-primary)]">
-                    <h4 className="font-medium text-[var(--text-primary)]">{area.title}</h4>
+                    <h4 className="font-medium text-[var(--text-primary)]">{area.name}</h4>
                     <p className="text-sm text-[var(--text-tertiary)] mt-1">{area.shortDescription}</p>
                   </div>
                 ))}

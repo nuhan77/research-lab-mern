@@ -5,6 +5,7 @@
     "target": "ES2023",
     "lib": ["ES2023", "DOM"],
     "module": "ESNext",
+    "resolveJsonModule": true,
     "types": ["vite/client"],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,

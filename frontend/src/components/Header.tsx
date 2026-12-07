@@ -6,8 +6,8 @@ import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X, Sun, Moon, ChevronDown, Search } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
-import { LogoIcon } from "@/assets/svg/logo";
 import { navItems } from "@/data/navigation";
+import main_logo from "../../src/assets/logo/lab-logo.png"
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -147,14 +147,11 @@ export function Header() {
             className="flex items-center gap-3 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] rounded-md -ml-1"
             aria-label="NEXUS Research Laboratory - Home"
           >
-            <LogoIcon
-              variant={theme === "dark" ? "light" : "default"}
-              size={36}
+            <img
+              src={main_logo}
+              className="max-w-24"
               aria-hidden="true"
             />
-            <span className="hidden sm:block font-serif text-xl md:text-2xl font-medium text-[var(--text-primary)] tracking-tight">
-              NEXUS
-            </span>
           </Link>
 
           {/* Desktop Navigation */}

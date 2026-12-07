@@ -5,9 +5,8 @@ import { motion } from "motion/react";
 import {Link} from "react-router-dom";
 import { ChevronRight, X, Search, GitBranch, Users } from "lucide-react";
 import { projects } from "@/data/projects";
-import { researchAreas } from "@/data/research";
 
-const categories = ["All", ...researchAreas.map(a => a.title)] as const;
+const categories = ["All", ...Array.from(new Set(projects.map(p => p.category)))] as string[];
 const statuses = ["All", "Ongoing", "Completed"] as const;
 
 export function Projects() {

@@ -1,4 +1,3 @@
-
 import { useParams, Link } from "react-router-dom";
 import { motion } from "motion/react";
 import {
@@ -6,39 +5,63 @@ import {
   BookOpen,
   GitBranch,
   Users,
-  Award,
   ExternalLink,
   ArrowRight,
   Zap,
   Radio,
 } from "lucide-react";
-import { ResearchIcon } from "@/assets/svg/research-icons";
-import { researchAreas } from "@/data/research";
+import { ResearchIcon, type ResearchIconName } from "@/assets/svg/research-icons";
+import researchAreas from "@/data/research-areas.json";
 import { projects } from "@/data/projects";
 import { publications } from "@/data/publications";
 import { people } from "@/data/people";
-
-const researchIcons = {
-  "intelligent-robotics": "robotics",
-  "embedded-iot": "embedded",
-  "intelligent-sensing": "sensing",
-  "ai-ml": "ai",
-  "power-renewable": "power",
-} as const;
 
 export function ResearchDetail() {
   const { areaId } = useParams<{ areaId: string }>();
   const area = researchAreas.find((a) => a.id === areaId);
 
-  if (!area) return null;
+  if (!area) {
+    return (
+      <section
+        className="py-32 lg:py-40 bg-[var(--bg-secondary)]"
+        aria-labelledby="not-found-title"
+      >
+        <div className="mx-auto max-w-[1400px] px-4 md:px-8 text-center">
+          <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider mb-3">
+            Research Area Not Found
+          </p>
+          <h1
+            id="not-found-title"
+            className="font-serif text-3xl md:text-4xl font-medium text-[var(--text-primary)] tracking-tight mb-4"
+          >
+            This research area does not exist.
+          </h1>
+          <p className="text-[var(--text-secondary)] mb-8">
+            The area you are looking for may have been moved or renamed.
+          </p>
+          <Link
+            to="/research"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--accent-primary)] text-white font-medium rounded-lg hover:bg-[var(--accent-primary)]/90 transition-all duration-200"
+          >
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            Back to Research Areas
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
-  const areaProjects = projects.filter((p) => area.projects.includes(p.id));
+  const areaProjects = projects.filter((p) =>
+    (area.relatedProjects as string[]).includes(p.id)
+  );
   const areaPublications = publications.filter((p) =>
-    area.publications.includes(p.id)
+    (area.relatedPublications as string[]).includes(p.id)
   );
   const areaTeam = people.filter(
-    (p) => area.teamMembers.includes(p.id) && !p.isAlumni
+    (p) => (area.teamMembers as string[]).includes(p.id) && !p.isAlumni
   );
+
+  const icon = area.svg as ResearchIconName;
 
   return (
     <>
@@ -56,43 +79,68 @@ export function ResearchDetail() {
               ease: [0.25, 0.46, 0.45, 0.94],
             }}
           >
-            <Link
-              to="/research"
-              className="inline-flex items-center gap-2 text-sm text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] transition-colors mb-6"
-            >
-              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-              Back to Research
-            </Link>
+            <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider mb-6">
+              Research Area
+            </p>
 
             <div className="flex items-center gap-4 mb-4">
               <div className="w-16 h-16 rounded-xl bg-[var(--accent-primary)]/10 flex items-center justify-center">
                 <ResearchIcon
-                  name={researchIcons[areaId as keyof typeof researchIcons]}
+                  name={icon}
                   size={32}
                   className="text-[var(--accent-primary)]"
                   aria-hidden="true"
                 />
               </div>
 
-              <div>
-                <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider">
-                  Research Area
-                </p>
-                <h1
-                  id="page-title"
-                  className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-[var(--text-primary)] tracking-tight"
-                >
-                  {area.title}
-                </h1>
-              </div>
+              <h1
+                id="page-title"
+                className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-[var(--text-primary)] tracking-tight"
+              >
+                {area.name}
+              </h1>
             </div>
 
             <p className="text-lg text-[var(--text-secondary)] max-w-3xl leading-relaxed">
-              {area.description}
+              {area.shortDescription}
             </p>
           </motion.div>
         </div>
       </section>
+
+      {/* Image Gallery */}
+      {area.images.length > 0 && (
+        <section
+          className="py-12 bg-[var(--bg-secondary)] border-b border-[var(--border-primary)]"
+          aria-label={`${area.name} gallery`}
+        >
+          <div className="mx-auto max-w-[1400px] px-4 md:px-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {area.images.map((src, index) => (
+                <motion.figure
+                  key={src}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    duration: 0.5,
+                    delay: index * 0.08,
+                    ease: [0.25, 0.46, 0.45, 0.94],
+                  }}
+                  className="rounded-2xl overflow-hidden border border-[var(--border-primary)] bg-[var(--bg-tertiary)] aspect-video"
+                >
+                  <img
+                    src={src}
+                    alt={`${area.name} — image ${index + 1}`}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                </motion.figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Overview Section */}
       <section className="py-20 lg:py-28" aria-labelledby="overview-title">
@@ -129,7 +177,7 @@ export function ResearchDetail() {
                 </h3>
 
                 <ul className="space-y-3">
-                  {area.objectives.map((obj, index) => (
+                  {area.researchObjectives.map((obj, index) => (
                     <motion.li
                       key={index}
                       initial={{ opacity: 0, x: -20 }}
@@ -159,7 +207,7 @@ export function ResearchDetail() {
                 </h3>
 
                 <ul className="space-y-3">
-                  {area.problems.map((prob, index) => (
+                  {area.problemsAddressed.map((prob, index) => (
                     <motion.li
                       key={index}
                       initial={{ opacity: 0, x: -20 }}
@@ -182,54 +230,6 @@ export function ResearchDetail() {
                   ))}
                 </ul>
               </div>
-
-              <div>
-                <h3 className="font-serif text-2xl font-medium text-[var(--text-primary)] mb-6">
-                  Methodologies
-                </h3>
-
-                <div className="flex flex-wrap gap-2">
-                  {area.methodologies.map((method, index) => (
-                    <motion.span
-                      key={index}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{
-                        duration: 0.3,
-                        delay: index * 0.05,
-                      }}
-                      className="px-4 py-2 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-lg text-[var(--text-secondary)]"
-                    >
-                      {method}
-                    </motion.span>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-serif text-2xl font-medium text-[var(--text-primary)] mb-6">
-                  Technologies & Tools
-                </h3>
-
-                <div className="flex flex-wrap gap-2">
-                  {area.technologies.map((tech, index) => (
-                    <motion.span
-                      key={index}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{
-                        duration: 0.3,
-                        delay: index * 0.05,
-                      }}
-                      className="px-3 py-1.5 bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] rounded-full text-sm font-medium border border-[var(--border-primary)]"
-                    >
-                      {tech}
-                    </motion.span>
-                  ))}
-                </div>
-              </div>
             </div>
 
             <aside className="space-y-8">
@@ -249,7 +249,7 @@ export function ResearchDetail() {
                         Related Publications
                       </dt>
                       <dd className="text-[var(--text-tertiary)]">
-                        {area.publications.length}
+                        {area.publicationsCount}
                       </dd>
                     </div>
                   </div>
@@ -264,7 +264,7 @@ export function ResearchDetail() {
                         Active Projects
                       </dt>
                       <dd className="text-[var(--text-tertiary)]">
-                        {area.projects.length}
+                        {area.projectsCount}
                       </dd>
                     </div>
                   </div>
@@ -280,21 +280,6 @@ export function ResearchDetail() {
                       </dt>
                       <dd className="text-[var(--text-tertiary)]">
                         {area.teamMembers.length}
-                      </dd>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Award
-                      className="w-5 h-5 text-[var(--accent-primary)] shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <dt className="font-medium text-[var(--text-secondary)]">
-                        Keywords
-                      </dt>
-                      <dd className="text-[var(--text-tertiary)]">
-                        {area.keywords.length}
                       </dd>
                     </div>
                   </div>
@@ -350,7 +335,7 @@ export function ResearchDetail() {
                   <div className="aspect-video bg-[var(--bg-tertiary)] relative overflow-hidden">
                     <div className="absolute inset-0 flex items-center justify-center">
                       <ResearchIcon
-                        name={researchIcons[areaId as keyof typeof researchIcons]}
+                        name={icon}
                         size={48}
                         className="text-[var(--accent-primary)]/50"
                         aria-hidden="true"
@@ -401,6 +386,16 @@ export function ResearchDetail() {
                   </div>
                 </motion.article>
               ))}
+            </div>
+
+            <div className="text-center mt-8">
+              <Link
+                to={area.projectsReference}
+                className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 transition-colors"
+              >
+                View All Projects
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>
@@ -502,7 +497,7 @@ export function ResearchDetail() {
 
             <div className="text-center mt-8">
               <Link
-                to="/publications"
+                to={area.publicationsReference}
                 className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 transition-colors"
               >
                 View All Publications

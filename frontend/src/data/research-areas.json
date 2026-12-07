@@ -1,0 +1,213 @@
+
+[
+  {
+    "id": "smart-microfluidic-systems",
+    "name": "Smart Microfluidic Systems",
+    "svg": "microfluidic",
+    "shortDescription": "Smart microfluidic platforms that integrate miniature fluid handling, sensing, and intelligent control for precise, portable analysis.",
+    "keywords": ["Microfluidics", "Lab-on-a-Chip", "Fluid Control", "Microsensors", "Analytical Devices"],
+    "images": [],
+    "description": "Smart Microfluidic Systems represent an interdisciplinary field of engineering and applied science concerned with manipulating, controlling, and analyzing very small quantities of fluids within miniaturized devices and integrated platforms. Microfluidic technology makes it possible to perform fluid handling, mixing, separation, chemical analysis, and sensing within compact environments, often using precisely engineered channels and microscale structures. The development of smart microfluidic systems extends these capabilities by incorporating sensing elements, electronic interfaces, automation, and intelligent control mechanisms. This integration creates opportunities for developing systems that can monitor fluid behavior, respond to changing conditions, and perform specialized analytical operations with greater precision and reduced resource requirements. Important research directions include microchannel design, fluid dynamics at microscale, microsensor integration, microfabrication techniques, automated fluid manipulation, and the development of portable analytical devices. Particular engineering challenges involve controlling fluid movement, minimizing unwanted interactions, maintaining measurement accuracy, preventing contamination, and ensuring reliable operation across different environmental conditions. Smart microfluidic platforms have potential applications in biomedical analysis, chemical and biological sensing, environmental monitoring, laboratory automation, and point-of-care diagnostic technologies. Within the broader scope of smart sensing and advanced instrumentation, this research area provides a foundation for integrating miniature fluidic devices with electronic measurement and intelligent control systems.",
+    "researchObjectives": [
+      "Design and develop miniaturized microfluidic devices",
+      "Develop smart fluid manipulation and control systems",
+      "Integrate sensors for real-time fluid monitoring",
+      "Explore microfluidic platforms for analytical applications",
+      "Improve system efficiency, accuracy, and reliability"
+    ],
+    "problemsAddressed": [
+      "Precise control of fluid flow at microscale",
+      "Integration of sensing technologies into microfluidic platforms",
+      "Miniaturization of fluid handling systems",
+      "Reliable monitoring and measurement of fluid properties",
+      "Improving efficiency of microfluidic devices"
+    ],
+    "relatedPublications": [],
+    "publicationsCount": 0,
+    "publicationsReference": "/publications",
+    "relatedProjects": [],
+    "projectsCount": 0,
+    "projectsReference": "/projects",
+    "teamMembers": []
+  },
+  {
+    "id": "microactuator",
+    "name": "Microactuators",
+    "svg": "microactuator",
+    "shortDescription": "Miniature actuation devices that convert energy into precise, controlled mechanical motion for compact microsystems.",
+    "keywords": ["MEMS", "Microactuation", "Piezoelectric", "Precision Motion", "Actuator Materials"],
+    "images": [],
+    "description": "Microactuators are miniature devices designed to convert electrical, thermal, magnetic, chemical, or other forms of energy into controlled mechanical motion. They are fundamental components of modern microsystems, where accurate movement, positioning, switching, and force generation must be achieved within extremely limited physical dimensions. Research in microactuation involves understanding the relationship between materials, physical forces, energy conversion mechanisms, mechanical structures, and control systems. Different actuation approaches, including electrostatic, electromagnetic, piezoelectric, thermal, and shape-memory-based mechanisms, offer different performance characteristics depending on the intended application. The development of effective microactuator systems requires careful consideration of displacement, response time, generated force, energy consumption, operating stability, fabrication complexity, and long-term reliability. A particularly important research direction is the integration of microactuators with sensors and electronic control circuits to create responsive systems capable of detecting environmental changes and performing precise mechanical actions. Such integration is relevant to microelectromechanical systems, precision instrumentation, biomedical devices, optical positioning, microfluidic platforms, and automated engineering applications. Research challenges include achieving sufficient actuation force at small scales, controlling nonlinear behavior, managing heat generation, reducing power requirements, and maintaining repeatable operation. The study of microactuators therefore connects materials science, mechanical engineering, electronics, control systems, and microscale device fabrication, contributing to the development of compact and intelligent technologies.",
+    "researchObjectives": [
+      "Design and develop compact microactuator systems",
+      "Explore innovative actuation mechanisms and materials",
+      "Improve precision and response characteristics",
+      "Develop efficient microactuator control techniques",
+      "Investigate integration with smart sensing systems"
+    ],
+    "problemsAddressed": [
+      "Achieving precise motion at microscale",
+      "Reducing actuator size and energy consumption",
+      "Improving actuation efficiency and reliability",
+      "Overcoming material and fabrication limitations",
+      "Integrating actuation with sensing and control systems"
+    ],
+    "relatedPublications": [],
+    "publicationsCount": 0,
+    "publicationsReference": "/publications",
+    "relatedProjects": [],
+    "projectsCount": 0,
+    "projectsReference": "/projects",
+    "teamMembers": []
+  },
+  {
+    "id": "energy-harvesting",
+    "name": "Energy Harvesting",
+    "svg": "energy",
+    "shortDescription": "Capturing ambient solar, thermal, and mechanical energy to power battery-free, long-life electronic systems.",
+    "keywords": ["Energy Harvesting", "Power Management", "Low Power", "Autonomous Sensors", "Sustainable Electronics"],
+    "images": [],
+    "description": "Energy harvesting is an important research field focused on capturing small amounts of energy from surrounding environmental sources and converting them into usable electrical power. Unlike conventional power systems that depend entirely on batteries or direct electrical connections, energy harvesting technologies explore opportunities to obtain energy from naturally available or otherwise unused sources, including solar radiation, thermal gradients, mechanical vibrations, movement, and electromagnetic fields. The harvested energy can support low-power electronic circuits, wireless sensor networks, autonomous monitoring systems, and other devices that require long-term operation with limited maintenance. Research in this area involves the design of energy conversion mechanisms, the selection and characterization of functional materials, the development of power conditioning circuits, and the integration of energy storage technologies. Equally important is the study of energy management strategies that allow electronic systems to operate reliably when the available power fluctuates over time. Major engineering challenges include improving conversion efficiency, maximizing power density, reducing circuit losses, managing intermittent energy availability, and maintaining stable operation under varying environmental conditions. Energy harvesting also has a close relationship with smart sensing and embedded systems because autonomous sensors may be deployed in locations where replacing or recharging batteries is difficult. Potential applications include environmental monitoring, industrial sensing, wearable devices, smart infrastructure, remote measurement systems, and sustainable electronic platforms. Research in this area contributes to the development of energy-aware technologies that can reduce dependence on conventional power sources and support more sustainable approaches to electronic system design.",
+    "researchObjectives": [
+      "Develop efficient energy harvesting systems",
+      "Investigate different ambient energy sources",
+      "Improve energy conversion efficiency",
+      "Design power management and storage circuits",
+      "Integrate energy harvesting with low-power electronic systems"
+    ],
+    "problemsAddressed": [
+      "Limited battery life in autonomous electronic devices",
+      "Low efficiency of ambient energy conversion",
+      "Power management in energy-constrained systems",
+      "Reliable operation of battery-independent sensors",
+      "Integration of harvesting and energy storage technologies"
+    ],
+    "relatedPublications": [],
+    "publicationsCount": 0,
+    "publicationsReference": "/publications",
+    "relatedProjects": [],
+    "projectsCount": 0,
+    "projectsReference": "/projects",
+    "teamMembers": []
+  },
+  {
+    "id": "research-innovation",
+    "name": "Research and Innovation",
+    "svg": "innovation",
+    "shortDescription": "An interdisciplinary framework that turns engineering concepts and emerging technologies into working prototypes and practical applications.",
+    "keywords": ["Innovation", "Prototyping", "Interdisciplinary Research", "R&D", "Technology Development"],
+    "images": [],
+    "description": "Research and Innovation represents the broader process of transforming scientific knowledge, engineering principles, and emerging technological concepts into practical solutions. It provides an interdisciplinary environment in which ideas from electronics, mechanical systems, instrumentation, materials, computing, and applied sciences can be investigated, evaluated, and developed. The research process often begins with identifying a meaningful technical problem, reviewing existing approaches, developing a conceptual solution, and examining its feasibility through analytical studies, simulations, experiments, or prototype development. An important part of engineering innovation is the integration of different technologies into functional systems that can address practical requirements. For example, sensing technologies can be combined with embedded controllers, communication systems, actuators, and intelligent algorithms to develop integrated technological platforms. This approach encourages collaboration between different research disciplines and supports the development of solutions that may not be achievable through a single field of study. The area also emphasizes systematic experimentation, critical evaluation, technical documentation, reproducibility, and the communication of research outcomes. Engineering challenges may involve technological limitations, system compatibility, performance optimization, implementation costs, reliability, and the transition from laboratory prototypes to practical applications. Research and innovation therefore serve as an important connection between theoretical investigation and technological development. Within the SMaRT Lab's multidisciplinary scope, this area provides an overarching framework for exploring new engineering concepts, encouraging collaborative investigations, developing experimental prototypes, and identifying opportunities for future research and practical technological applications.",
+    "researchObjectives": [
+      "Explore emerging engineering technologies",
+      "Develop innovative prototypes and experimental systems",
+      "Encourage interdisciplinary research collaboration",
+      "Translate research concepts into practical applications",
+      "Promote technology development and knowledge sharing"
+    ],
+    "problemsAddressed": [
+      "Bridging the gap between theoretical research and practical applications",
+      "Developing cost-effective engineering solutions",
+      "Integrating multiple technologies into functional systems",
+      "Addressing real-world engineering challenges",
+      "Encouraging innovation through experimental research"
+    ],
+    "relatedPublications": [],
+    "publicationsCount": 0,
+    "publicationsReference": "/publications",
+    "relatedProjects": [],
+    "projectsCount": 0,
+    "projectsReference": "/projects",
+    "teamMembers": []
+  },
+  {
+    "id": "training-capacity-building",
+    "name": "Training and Capacity Building",
+    "svg": "training",
+    "shortDescription": "Hands-on laboratory training, workshops, and research participation that build practical engineering skills and capability.",
+    "keywords": ["Hands-on Training", "Workshops", "Capacity Building", "Student Research", "Practical Skills"],
+    "images": [],
+    "description": "Training and Capacity Building focuses on strengthening the technical knowledge, practical abilities, research experience, and problem-solving capabilities required for modern engineering and technological development. Laboratory-based learning plays an important role in connecting theoretical concepts with practical engineering experiences. Through structured training activities, technical demonstrations, experimental exercises, workshops, and project-based learning, students and researchers can become familiar with the principles, equipment, tools, and methods used in contemporary research environments. In areas such as smart sensing, microactuation, instrumentation, embedded systems, and energy technologies, practical knowledge is particularly important because understanding a system often requires direct interaction with electronic components, measurement instruments, prototypes, and experimental setups. Capacity building can also involve developing skills in programming, circuit design, simulation, sensor interfacing, data acquisition, system integration, technical writing, and research communication. Another important dimension is cultivating the ability to identify research problems, formulate objectives, design experiments, interpret observations, and communicate findings responsibly. Effective training initiatives can support interdisciplinary collaboration and help participants understand how different engineering disciplines contribute to the development of integrated technological systems. Challenges in this area include access to suitable equipment, availability of structured learning resources, opportunities for supervised research, and the continuous development of technical skills as technologies evolve. By emphasizing practical learning, research participation, and knowledge sharing, this area supports the development of a capable research community and encourages students to move beyond theoretical understanding toward independent investigation and practical innovation.",
+    "researchObjectives": [
+      "Provide hands-on technical training",
+      "Develop practical laboratory and experimental skills",
+      "Promote student participation in research activities",
+      "Organize technical workshops and training programs",
+      "Build capabilities in emerging engineering technologies"
+    ],
+    "problemsAddressed": [
+      "Limited access to practical engineering experience",
+      "Knowledge gaps in emerging technologies",
+      "Lack of hands-on research opportunities",
+      "Need for improved laboratory and experimental skills",
+      "Bridging academic knowledge with practical engineering applications"
+    ],
+    "relatedPublications": [],
+    "publicationsCount": 0,
+    "publicationsReference": "/publications",
+    "relatedProjects": [],
+    "projectsCount": 0,
+    "projectsReference": "/projects",
+    "teamMembers": []
+  },
+  {
+    "id": "image-processing",
+    "name": "Image Processing and Computer Vision",
+    "svg": "image-processing",
+    "shortDescription": "Image and computer-vision methods that extract, interpret, and act on visual information for sensing, inspection, and monitoring.",
+    "keywords": ["Computer Vision", "Image Segmentation", "Object Detection", "Pattern Recognition", "Machine Learning"],
+    "images": [],
+    "description": "Image Processing and Computer Vision are closely related fields concerned with extracting meaningful information from visual data and enabling computers to interpret images and video. Digital image processing focuses on the mathematical and computational operations used to acquire, enhance, transform, analyze, and represent visual information. Computer vision extends this capability by developing methods through which machines can recognize objects, understand scenes, identify patterns, estimate spatial information, and make decisions based on visual input. Fundamental research topics include image enhancement, noise reduction, filtering, edge detection, feature extraction, image segmentation, object detection, image registration, motion analysis, and pattern recognition. These methods are important in situations where visual information must be interpreted accurately despite changes in illumination, scale, orientation, background, image quality, or environmental conditions. Recent developments in machine learning and deep learning have further expanded the capabilities of image analysis by enabling data-driven approaches to classification, localization, segmentation, and visual recognition. However, traditional image processing techniques remain valuable in applications where computational efficiency, mathematical interpretability, predictable behavior, and limited processing resources are important. Research challenges include handling noisy images, reducing computational complexity, improving detection accuracy, processing real-time video streams, and developing models that generalize across different environments. Image processing and computer vision have potential applications in intelligent sensing, industrial inspection, medical and scientific imaging, robotics, environmental observation, automated measurement, and smart monitoring systems. Within a multidisciplinary engineering laboratory, this research area provides an important connection between visual sensing, signal processing, artificial intelligence, and embedded computational platforms.",
+    "researchObjectives": [
+      "Develop advanced digital image processing techniques",
+      "Explore image enhancement and restoration algorithms",
+      "Develop object detection and image segmentation methods",
+      "Investigate feature extraction and visual recognition",
+      "Apply computer vision to intelligent sensing systems"
+    ],
+    "problemsAddressed": [
+      "Noise and distortion in captured images",
+      "Accurate object detection under varying conditions",
+      "Image segmentation in complex environments",
+      "Efficient visual information extraction",
+      "Real-time image processing with limited computational resources"
+    ],
+    "relatedPublications": [],
+    "publicationsCount": 0,
+    "publicationsReference": "/publications",
+    "relatedProjects": [],
+    "projectsCount": 0,
+    "projectsReference": "/projects",
+    "teamMembers": []
+  },
+  {
+    "id": "ai-ml",
+    "name": "Artificial Intelligence and Machine Learning",
+    "svg": "ai",
+    "shortDescription": "Machine-learning and AI methods that bring intelligent data analysis, prediction, and decision-making to engineering systems.",
+    "keywords": ["Machine Learning", "Deep Learning", "Edge AI", "Prediction", "Intelligent Systems"],
+    "images": [],
+    "description": "Artificial Intelligence and Machine Learning represent a broad area of research focused on developing computational systems that can analyze information, identify patterns, learn from data, generate predictions, and support intelligent decision-making. Artificial intelligence encompasses methods and techniques designed to perform tasks that traditionally require aspects of human intelligence, while machine learning provides a collection of data-driven approaches through which computational models improve their performance by identifying relationships within examples and observations. Important research directions include supervised learning, unsupervised learning, reinforcement learning, deep learning, neural networks, pattern recognition, predictive modeling, and intelligent optimization. These techniques can be applied to engineering problems involving complex data, nonlinear system behavior, uncertain measurements, automated classification, and adaptive control. In smart sensing applications, machine learning can help interpret sensor measurements, recognize operating conditions, detect unusual behavior, and estimate physical quantities from collected data. Artificial intelligence can also support robotics, computer vision, signal processing, predictive maintenance, and automated experimental analysis. An increasingly important direction is edge intelligence, where computational models are designed to operate directly on embedded devices and resource-constrained platforms rather than relying entirely on remote computing infrastructure. This creates challenges related to computational complexity, memory requirements, power consumption, training data quality, model reliability, and generalization to unseen conditions. Other essential research concerns include model interpretability, uncertainty estimation, data privacy, and the responsible use of automated decision-making systems. Within the SMaRT Lab's broader engineering research scope, AI and machine learning offer opportunities to combine intelligent computational techniques with sensing, instrumentation, embedded systems, image processing, and energy-aware technologies to develop more adaptive and data-driven engineering solutions.",
+    "researchObjectives": [
+      "Develop machine learning and deep learning models",
+      "Explore intelligent data analysis and pattern recognition",
+      "Develop predictive and classification algorithms",
+      "Integrate AI techniques into smart sensing systems",
+      "Investigate efficient AI models for resource-constrained devices"
+    ],
+    "problemsAddressed": [
+      "Extracting meaningful information from complex datasets",
+      "Improving prediction and classification accuracy",
+      "Developing reliable models with limited training data",
+      "Reducing computational requirements for AI applications",
+      "Integrating intelligent decision-making into engineering systems"
+    ],
+    "relatedPublications": [],
+    "publicationsCount": 0,
+    "publicationsReference": "/publications",
+    "relatedProjects": [],
+    "projectsCount": 0,
+    "projectsReference": "/projects",
+    "teamMembers": []
+  }
+]

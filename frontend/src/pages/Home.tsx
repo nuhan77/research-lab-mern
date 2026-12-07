@@ -3,9 +3,9 @@ import {Link} from "react-router-dom";
 import { useState, useEffect } from "react";
 import { ArrowRight, ChevronRight, ExternalLink, Award, Users, BookOpen, GitBranch } from "lucide-react";
 import { HeroIllustration } from "@/assets/svg/hero-illustration";
-import { ResearchIcon } from "@/assets/svg/research-icons";
+import { ResearchIcon, type ResearchIconName } from "@/assets/svg/research-icons";
 import { labInfo } from "@/data/lab";
-import { researchAreas } from "@/data/research";
+import researchAreas from "@/data/research-areas.json";
 import { projects } from "@/data/projects";
 import { publications } from "@/data/publications";
 import { people } from "@/data/people";
@@ -21,14 +21,6 @@ const statItems = [
   { label: "Active Projects", value: labInfo.stats.projects, suffix: "+" },
   { label: "Collaborations", value: labInfo.stats.collaborations, suffix: "+" },
 ];
-
-const researchIcons = {
-  "intelligent-robotics": "robotics",
-  "embedded-iot": "embedded",
-  "intelligent-sensing": "sensing",
-  "ai-ml": "ai",
-  "power-renewable": "power",
-} as const;
 
 function StatCounter({ value, suffix }: { value: number; suffix?: string }) {
   const [count, setCount] = useState(0);
@@ -196,12 +188,12 @@ export function Home() {
               Interdisciplinary Research at the Nexus of Technology
             </h2>
             <p className="text-[var(--text-secondary)] text-lg leading-relaxed">
-              Our five core research areas converge to solve complex challenges in autonomous systems, edge intelligence, precision sensing, machine learning, and sustainable energy.
+              Our seven research areas converge to solve complex challenges in microfluidics, microactuation, energy harvesting, computer vision, machine learning, and hands-on innovation.
             </p>
           </motion.div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {researchAreas.map((area, index) => (
+            {researchAreas.slice(0, 3).map((area, index) => (
               <motion.article
                 key={area.id}
                 initial={{ opacity: 0, y: 30 }}
@@ -212,7 +204,7 @@ export function Home() {
               >
                 <div className="mb-6">
                   <ResearchIcon
-                    name={researchIcons[area.id as keyof typeof researchIcons]}
+                    name={area.svg as ResearchIconName}
                     size={72}
                     animated={true}
                     className="text-[var(--accent-primary)] group-hover:scale-105 transition-transform duration-300"
@@ -220,7 +212,7 @@ export function Home() {
                   />
                 </div>
                 <h3 className="font-serif text-xl md:text-2xl font-medium text-[var(--text-primary)] mb-3 group-hover:text-[var(--accent-primary)] transition-colors">
-                  {area.title}
+                  {area.name}
                 </h3>
                 <p className="text-[var(--text-secondary)] leading-relaxed mb-6">{area.shortDescription}</p>
                 <div className="flex flex-wrap gap-2 mb-6">
@@ -246,7 +238,7 @@ export function Home() {
               to="/research"
               className="inline-flex items-center gap-2 px-6 py-3 border border-[var(--border-primary)] text-[var(--text-primary)] font-medium rounded-lg hover:bg-[var(--bg-tertiary)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
             >
-              View All Research Areas
+              See More
               <ChevronRight className="w-5 h-5" aria-hidden="true" />
             </Link>
           </div>

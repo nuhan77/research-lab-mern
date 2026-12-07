@@ -12,24 +12,17 @@ import {
   GitBranch,
   Award,
   Users,
+  Layers,
 } from "lucide-react";
-import { ResearchIcon } from "@/assets/svg/research-icons";
-import { researchAreas } from "@/data/research";
-
-const researchIcons = {
-  "intelligent-robotics": "robotics",
-  "embedded-iot": "embedded",
-  "intelligent-sensing": "sensing",
-  "ai-ml": "ai",
-  "power-renewable": "power",
-} as const;
+import { ResearchIcon, type ResearchIconName } from "@/assets/svg/research-icons";
+import researchAreas from "@/data/research-areas.json";
 
 export function Research() {
   return (
     <>
       {/* Page Header */}
       <section
-        className="py-16 lg:py-24 bg-[var(--bg-secondary)] border-b border-[var(--border-primary)]"
+        className="py-12 lg:py-16 bg-[var(--bg-secondary)] border-b border-[var(--border-primary)]"
         aria-labelledby="page-title"
       >
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
@@ -45,21 +38,37 @@ export function Research() {
               id="page-title"
               className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-[var(--text-primary)] tracking-tight mb-4"
             >
-              Interdisciplinary Research at the Nexus
+              Interdisciplinary Research at the Smart Lab
             </h1>
             <p className="text-lg text-[var(--text-secondary)] max-w-3xl leading-relaxed">
-              Our five core research areas converge to solve complex challenges
-              in autonomous systems, edge intelligence, precision sensing,
-              machine learning, and sustainable energy. Each area is led by
-              dedicated faculty and supported by state-of-the-art facilities.
+              Our seven research areas converge to solve complex challenges
+              in microfluidics, microactuation, energy harvesting, computer
+              vision, machine learning, and applied innovation. Each area is
+              led by dedicated faculty and supported by state-of-the-art
+              facilities.
             </p>
           </motion.div>
         </div>
       </section>
 
       {/* Research Areas Grid */}
-      <section className="py-20 lg:py-28" aria-labelledby="areas-title">
+      <section className="py-12 lg:py-16" aria-labelledby="areas-title">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="mb-12"
+          >
+            <h2
+              id="areas-title"
+              className="font-serif text-3xl md:text-4xl font-medium text-[var(--text-primary)] tracking-tight"
+            >
+              Our Research Areas
+            </h2>
+          </motion.div>
+
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {researchAreas.map((area, index) => (
               <motion.article
@@ -76,7 +85,7 @@ export function Research() {
               >
                 <div className="mb-6">
                   <ResearchIcon
-                    name={researchIcons[area.id as keyof typeof researchIcons]}
+                    name={area.svg as ResearchIconName}
                     size={80}
                     animated={true}
                     className="text-[var(--accent-primary)] group-hover:scale-105 transition-transform duration-300"
@@ -85,7 +94,7 @@ export function Research() {
                 </div>
 
                 <h2 className="font-serif text-xl md:text-2xl font-medium text-[var(--text-primary)] mb-3 group-hover:text-[var(--accent-primary)] transition-colors">
-                  {area.title}
+                  {area.name}
                 </h2>
 
                 <p className="text-[var(--text-secondary)] leading-relaxed mb-6">
@@ -121,7 +130,7 @@ export function Research() {
 
       {/* Research Statistics */}
       <section
-        className="py-20 lg:py-28 bg-[var(--bg-secondary)]"
+        className="py-12 lg:py-16 bg-[var(--bg-secondary)]"
         aria-labelledby="stats-title"
       >
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
@@ -138,7 +147,7 @@ export function Research() {
               className="text-center"
             >
               <p className="font-mono text-4xl md:text-5xl lg:text-6xl font-bold text-[var(--accent-primary)] tabular-nums">
-                5
+                7
               </p>
               <p className="mt-2 text-[var(--text-secondary)] font-medium">
                 Research Areas
@@ -216,7 +225,7 @@ export function Research() {
       </section>
 
       {/* Research Approach */}
-      <section className="py-20 lg:py-28" aria-labelledby="approach-title">
+      <section className="py-12 lg:py-16" aria-labelledby="approach-title">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -243,14 +252,14 @@ export function Research() {
                 </p>
 
                 <p>
-                  We organize our work around five interconnected research
-                  pillars, each addressing critical challenges in intelligent
-                  systems. Cross-pollination between these areas drives
-                  innovation: robotics research leverages our AI advances;
-                  embedded systems benefit from our sensing innovations; power
-                  electronics integrate with our IoT platforms; and all areas
-                  contribute to and benefit from our machine learning
-                  foundations.
+                  We organize our work around seven interconnected research
+                  areas, each addressing critical challenges in intelligent
+                  engineering. Cross-pollination between these areas drives
+                  innovation: microfluidic platforms leverage our sensing
+                  advances; actuation and control benefit from our AI models;
+                  energy harvesting powers our autonomous devices; computer
+                  vision sharpens our measurement systems; and all areas feed
+                  into our hands-on training and innovation programs.
                 </p>
 
                 <h3 className="font-serif text-xl font-medium text-[var(--text-primary)] mt-8 mb-4">
@@ -265,8 +274,8 @@ export function Research() {
                     />
                     <span>
                       <strong>Interdisciplinary Convergence:</strong> Breaking
-                      down silos between robotics, AI, embedded systems,
-                      sensing, and energy.
+                      down silos between microfluidics, actuation, sensing,
+                      AI, and energy.
                     </span>
                   </li>
 
@@ -326,6 +335,22 @@ export function Research() {
 
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
+                    <Layers
+                      className="w-6 h-6 text-[var(--accent-primary)] shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <h4 className="font-medium text-[var(--text-primary)]">
+                        Our Research Areas
+                      </h4>
+                      <p className="text-sm text-[var(--text-tertiary)]">
+                        Seven interdisciplinary areas from microfluidics and
+                        actuation to energy harvesting and AI
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
                     <GitBranch
                       className="w-6 h-6 text-[var(--accent-primary)] shrink-0 mt-0.5"
                       aria-hidden="true"
@@ -357,22 +382,6 @@ export function Research() {
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <BookOpen
-                      className="w-6 h-6 text-[var(--accent-primary)] shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <h4 className="font-medium text-[var(--text-primary)]">
-                        $500K+ Research Funding
-                      </h4>
-                      <p className="text-sm text-[var(--text-tertiary)]">
-                        From national funding agencies, university research
-                        grants, and industry partners
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
                     <Users
                       className="w-6 h-6 text-[var(--accent-primary)] shrink-0 mt-0.5"
                       aria-hidden="true"
@@ -396,7 +405,7 @@ export function Research() {
 
       {/* CTA */}
       <section
-        className="py-20 lg:py-28 bg-[var(--navy-900)] text-white"
+        className="py-12 lg:py-16 bg-[var(--bg-secondary)]"
         aria-labelledby="cta-title"
       >
         <div className="mx-auto max-w-[1400px] px-4 md:px-8 text-center">
@@ -409,12 +418,12 @@ export function Research() {
           >
             <h2
               id="cta-title"
-              className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium tracking-tight mb-6"
+              className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-[var(--text-primary)] tracking-tight mb-6"
             >
               Interested in Collaborating?
             </h2>
 
-            <p className="text-[var(--warm-300)] text-lg md:text-xl leading-relaxed mb-10">
+            <p className="text-[var(--text-secondary)] text-lg md:text-xl leading-relaxed mb-10">
               We welcome research collaborations with academic institutions,
               industry partners, and government agencies. Let's work together
               to advance the frontiers of intelligent systems.
@@ -423,7 +432,7 @@ export function Research() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
                 href="/contact"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-[var(--teal-400)] text-[var(--navy-950)] font-semibold rounded-lg hover:bg-[var(--teal-300)] transition-all duration-200"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-[var(--accent-primary)] text-[var(--bg-primary)] font-semibold rounded-lg hover:bg-[var(--accent-secondary)] transition-all duration-200"
               >
                 Contact Us
                 <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -431,7 +440,7 @@ export function Research() {
 
               <a
                 href="/join"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 border-2 border-[var(--warm-300)] text-[var(--warm-100)] font-semibold rounded-lg hover:bg-[var(--warm-800)] hover:border-[var(--teal-400)] transition-all duration-200"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 border-2 border-[var(--border-secondary)] text-[var(--text-primary)] font-semibold rounded-lg hover:bg-[var(--bg-tertiary)] transition-all duration-200"
               >
                 Join Our Lab
               </a>
