@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "motion/react";
 import {
@@ -13,16 +14,27 @@ import {
   Users,
   ArrowRight,
 } from "lucide-react";
-import { FaGithub, FaLinkedin } from "react-icons/fa6";
-import { people } from "@/data/people";
-import { publications } from "@/data/publications";
-import { projects } from "@/data/projects";
+import { FaGithub, FaLinkedin, FaFacebook, FaInstagram, FaYoutube, FaWhatsapp, FaTelegram } from "react-icons/fa6";
+import { usePerson, usePeople, usePublications, useProjects } from "@/lib/useContent";
+import { PublicationCard } from "@/components/PublicationCard";
+import { ProjectCard } from "@/components/ProjectCard";
+import { gmailComposeUrl } from "@/lib/links";
 
 export function PersonDetail() {
   const { personId } = useParams<{ personId: string }>();
-  const person = people.find(p => p.id === personId);
-  
+  const person = usePerson(personId);
+  const people = usePeople();
+  const publications = usePublications();
+  const projects = useProjects();
+  const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [person?.image]);
+
   if (!person) return null;
+
+  const showImage = Boolean(person.image) && !imageFailed;
 
   const personPublications = publications.filter((p) =>
     p.authors.some((author) => author.includes(person.name.split(/\s+/).pop() || person.name))
@@ -43,11 +55,22 @@ export function PersonDetail() {
               <ChevronLeft className="w-4 h-4" /> Back to People
             </Link>
             <div className="flex items-start gap-6">
-              <div className="relative w-32 h-32 rounded-2xl overflow-hidden bg-[var(--bg-tertiary)] shrink-0">
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-24 h-24 rounded-full bg-[var(--accent-primary)]/10 flex items-center justify-center">
-                    <Users className="w-10 h-10 text-[var(--accent-primary)]" />
-                  </div>
+              <div className="relative shrink-0">
+                <div className="relative w-32 h-32 rounded-2xl overflow-hidden bg-[var(--bg-tertiary)]">
+                  {showImage ? (
+                    <img
+                      src={person.image}
+                      alt={person.name}
+                      className="h-full w-full object-cover"
+                      onError={() => setImageFailed(true)}
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-24 h-24 rounded-full bg-[var(--accent-primary)]/10 flex items-center justify-center">
+                        <Users className="w-10 h-10 text-[var(--accent-primary)]" />
+                      </div>
+                    </div>
+                  )}
                 </div>
                 {person.category === "Principal Investigator" && (
                   <div className="absolute -bottom-3 -right-3 bg-[var(--accent-primary)] text-white text-xs font-medium px-2 py-1 rounded-full">PI</div>
@@ -174,7 +197,7 @@ export function PersonDetail() {
                 <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-4">Contact & Links</h3>
                 <div className="space-y-3">
                   {person.email && (
-                    <a href={`mailto:${person.email}`} className="flex items-center gap-3 p-3 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all">
+                    <a href={gmailComposeUrl(person.email)} target="_blank" rel="noopener noreferrer" aria-label={`Compose an email to ${person.name} in Gmail (opens in a new tab)`} className="flex items-center gap-3 p-3 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all">
                       <Mail className="w-5 h-5 text-[var(--accent-primary)]" />
                       <span className="font-medium text-[var(--text-primary)]">Email</span>
                     </a>
@@ -215,35 +238,44 @@ export function PersonDetail() {
                       <span className="font-medium text-[var(--text-primary)]">Personal Website</span>
                     </a>
                   )}
+                  {person.facebook && (
+                    <a href={person.facebook} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all">
+                      <FaFacebook className="w-5 h-5 text-[var(--accent-primary)]" />
+                      <span className="font-medium text-[var(--text-primary)]">Facebook</span>
+                    </a>
+                  )}
+                  {person.instagram && (
+                    <a href={person.instagram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all">
+                      <FaInstagram className="w-5 h-5 text-[var(--accent-primary)]" />
+                      <span className="font-medium text-[var(--text-primary)]">Instagram</span>
+                    </a>
+                  )}
+                  {person.youtube && (
+                    <a href={person.youtube} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all">
+                      <FaYoutube className="w-5 h-5 text-[var(--accent-primary)]" />
+                      <span className="font-medium text-[var(--text-primary)]">YouTube</span>
+                    </a>
+                  )}
+                  {person.whatsapp && (
+                    <a href={person.whatsapp} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all">
+                      <FaWhatsapp className="w-5 h-5 text-[var(--accent-primary)]" />
+                      <span className="font-medium text-[var(--text-primary)]">WhatsApp</span>
+                    </a>
+                  )}
+                  {person.telegram && (
+                    <a href={person.telegram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all">
+                      <FaTelegram className="w-5 h-5 text-[var(--accent-primary)]" />
+                      <span className="font-medium text-[var(--text-primary)]">Telegram</span>
+                    </a>
+                  )}
                 </div>
               </div>
 
-              {/* Statistics */}
-              <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6 sticky top-24" style={{ top: '480px' }}>
-                <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-4">Statistics</h3>
-                <dl className="grid grid-cols-2 gap-4 text-center">
-                  <div className="p-4 bg-[var(--bg-secondary)] rounded-xl">
-                    <dt className="font-mono text-2xl font-bold text-[var(--accent-primary)]">{personPublications.length}</dt>
-                    <dd className="text-xs text-[var(--text-tertiary)]">Publications</dd>
-                  </div>
-                  <div className="p-4 bg-[var(--bg-secondary)] rounded-xl">
-                    <dt className="font-mono text-2xl font-bold text-[var(--accent-primary)]">{personProjects.length}</dt>
-                    <dd className="text-xs text-[var(--text-tertiary)]">Projects</dd>
-                  </div>
-                  <div className="p-4 bg-[var(--bg-secondary)] rounded-xl">
-                    <dt className="font-mono text-2xl font-bold text-[var(--accent-primary)]">{person.researchInterests.length}</dt>
-                    <dd className="text-xs text-[var(--text-tertiary)]">Research Interests</dd>
-                  </div>
-                  <div className="p-4 bg-[var(--bg-secondary)] rounded-xl">
-                    <dt className="font-mono text-2xl font-bold text-[var(--accent-primary)]">{person.awards.length}</dt>
-                    <dd className="text-xs text-[var(--text-tertiary)]">Awards</dd>
-                  </div>
-                </dl>
-              </div>
+
 
               {/* Supervised Students */}
               {person.supervisedStudents && person.supervisedStudents.length > 0 && (
-                <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6 sticky top-24" style={{ top: '680px' }}>
+                <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6">
                   <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-4">Supervised Students</h3>
                   <div className="space-y-3">
                     {person.supervisedStudents.map(studentId => {
@@ -282,31 +314,7 @@ export function PersonDetail() {
 
             <div className="space-y-4">
               {personPublications.slice(0, 10).map((pub, index) => (
-                <motion.article
-                  key={pub.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 0.5, delay: index * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl p-6 hover:border-[var(--accent-primary)]/50 transition-all duration-300"
-                >
-                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 text-sm text-[var(--text-tertiary)] mb-2">
-                        <span className="px-2 py-0.5 bg-[var(--bg-tertiary)] rounded-full font-medium">{pub.type}</span>
-                        <span>•</span>
-                        <time dateTime={pub.year.toString()}>{pub.year}</time>
-                      </div>
-                      <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-2 group-hover:text-[var(--accent-primary)] transition-colors">{pub.title}</h3>
-                      <p className="text-[var(--text-secondary)] text-sm">{pub.journal}</p>
-                    </div>
-                    {pub.pdfAvailable && (
-                      <Link to={`/publications/${pub.id}`} className="inline-flex items-center gap-1 px-4 py-2 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 border border-[var(--accent-primary)]/30 rounded-lg transition-colors shrink-0">
-                        <BookOpen className="w-4 h-4" /> View Paper
-                      </Link>
-                    )}
-                  </div>
-                </motion.article>
+                <PublicationCard key={pub.id} publication={pub} delay={index * 0.05} />
               ))}
             </div>
 
@@ -341,32 +349,7 @@ export function PersonDetail() {
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {personProjects.map((project, index) => (
-                <motion.article
-                  key={project.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.5, delay: index * 0.1, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden hover:border-[var(--accent-primary)]/50 hover:shadow-xl transition-all duration-300"
-                >
-                  <div className="aspect-video bg-[var(--bg-tertiary)] relative overflow-hidden">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Users className="w-12 h-12 text-[var(--accent-primary)]/50" />
-                    </div>
-                    <div className="absolute top-4 right-4">
-                      <span className={`px-2.5 py-1 text-xs font-medium rounded-full ${project.status === "Ongoing" ? "bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20" : "bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] border border-[var(--border-primary)]"}`}>
-                        {project.status}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="p-6 space-y-4">
-                    <div className="flex items-center gap-2 text-xs text-[var(--text-tertiary)]">
-                      <span className="px-2 py-0.5 bg-[var(--bg-tertiary)] rounded-full">{project.category}</span>
-                    </div>
-                    <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">{project.title}</h3>
-                    <Link to={`/projects/${project.id}`} className="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80">View Project <ArrowRight className="w-3.5 h-3.5" /></Link>
-                  </div>
-                </motion.article>
+                <ProjectCard key={project.id} project={project} delay={index * 0.1} />
               ))}
             </div>
           </div>

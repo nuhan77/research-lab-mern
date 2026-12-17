@@ -14,7 +14,7 @@ export const publications = [
     keywords: ["Robotics", "Vision-Language Models", "Semantic Navigation", "Manipulation", "Foundation Models"],
     pdfAvailable: true,
     featured: true,
-    researchArea: "intelligent-robotics",
+    researchArea: "ai-ml",
     projectId: "project-1",
   },
   {
@@ -32,7 +32,7 @@ export const publications = [
     keywords: ["IoT", "Energy Harvesting", "Task Scheduling", "Battery-Free", "TinyML"],
     pdfAvailable: true,
     featured: true,
-    researchArea: "embedded-iot",
+    researchArea: "energy-harvesting",
     projectId: "project-2",
   },
   {
@@ -50,7 +50,7 @@ export const publications = [
     keywords: ["Power Electronics", "Microgrids", "Grid-Forming Inverters", "Virtual Oscillator Control", "Renewable Integration"],
     pdfAvailable: true,
     featured: true,
-    researchArea: "power-renewable",
+    researchArea: "energy-harvesting",
     projectId: "project-3",
   },
   {
@@ -66,7 +66,7 @@ export const publications = [
     keywords: ["Robotics", "Tactile Sensing", "Manipulation", "GelSight", "Vision-Language Models"],
     pdfAvailable: true,
     featured: false,
-    researchArea: "intelligent-robotics",
+    researchArea: "ai-ml",
     projectId: "project-1",
   },
   {
@@ -84,7 +84,7 @@ export const publications = [
     keywords: ["Power Electronics", "GaN", "Fast Charging", "Resonant Converters", "Electric Vehicles"],
     pdfAvailable: true,
     featured: false,
-    researchArea: "power-renewable",
+    researchArea: "energy-harvesting",
     projectId: "project-6",
   },
   {
@@ -100,7 +100,7 @@ export const publications = [
     keywords: ["Wearable Sensors", "Biosensing", "Cortisol", "Glucose", "Sweat Analysis", "Flexible Electronics"],
     pdfAvailable: true,
     featured: false,
-    researchArea: "intelligent-sensing",
+    researchArea: "smart-microfluidic-systems",
     projectId: "project-7",
   },
   {
@@ -118,7 +118,7 @@ export const publications = [
     keywords: ["Structural Health Monitoring", "Fiber Optic Sensing", "Computer Vision", "Sensor Fusion", "Damage Detection", "Bayesian Inference"],
     pdfAvailable: true,
     featured: false,
-    researchArea: "intelligent-sensing",
+    researchArea: "image-processing",
     projectId: "project-4",
   },
   {
@@ -135,7 +135,7 @@ export const publications = [
     keywords: ["Structural Health Monitoring", "Distributed Fiber Optic Sensing", "Field Deployment", "Bridge Monitoring", "Data Analytics"],
     pdfAvailable: true,
     featured: false,
-    researchArea: "intelligent-sensing",
+    researchArea: "image-processing",
     projectId: "project-4",
   },
   {
@@ -172,7 +172,13 @@ export const publications = [
   },
 ];
 
-export type Publication = typeof publications[0];
+export type Publication = typeof publications[0] & {
+  /** Set from the admin panel (backend-only fields). */
+  pdfUrl?: string;
+  documentUrl?: string;
+  additionalInformation?: string;
+  relatedPublications?: string[];
+};
 
 export const publicationTypes = [
   "Journal Article",

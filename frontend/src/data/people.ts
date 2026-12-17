@@ -7,7 +7,7 @@ export const people = [
     email: "jalal.uddin@eee.iu.ac.bd",
     phone: "+880-651-XXXX-XXX",
     office: "Room 301, EEE Building, Islamic University, Kushtia",
-    biography: "Dr. Md. Jalal Uddin is a Professor in the Department of Electrical and Electronic Engineering at Islamic University, Kushtia and the Director of NEXUS Research Laboratory. He received his Ph.D. in Electrical and Electronic Engineering from Bangladesh University of Engineering and Technology (BUET) in 2008, his M.Sc. from BUET in 2001, and his B.Sc. from Khulna University of Engineering and Technology (KUET) in 1998. His research spans power electronics, embedded systems, control and automation, and renewable energy systems. He has authored 45+ peer-reviewed publications, holds 2 patents, and supervises M.Sc. and B.Sc. Hons research students at the laboratory.",
+    biography: "Dr. Md. Jalal Uddin is a Professor in the Department of Electrical and Electronic Engineering at Islamic University, Kushtia and the Director of Smart Lab. He received his Ph.D. in Electrical and Electronic Engineering from Bangladesh University of Engineering and Technology (BUET) in 2008, his M.Sc. from BUET in 2001, and his B.Sc. from Khulna University of Engineering and Technology (KUET) in 1998. His research spans power electronics, embedded systems, control and automation, and renewable energy systems. He has authored 45+ peer-reviewed publications, holds 2 patents, and supervises M.Sc. and B.Sc. Hons research students at the laboratory.",
     researchInterests: ["Power Electronics", "Embedded Systems", "Control & Automation", "Renewable Energy", "Signal Processing"],
     education: [
       { degree: "Ph.D. in Electrical and Electronic Engineering", institution: "Bangladesh University of Engineering and Technology", year: 2008 },
@@ -45,7 +45,7 @@ export const people = [
     email: "tanvir.das@eee.iu.ac.bd",
     phone: "+880-651-XXXX-XXX",
     office: "Room 305, EEE Building, Islamic University, Kushtia",
-    biography: "Dr. Tanvir K. Das is an Associate Professor in the Department of Electrical and Electronic Engineering at Islamic University, Kushtia. He received his Ph.D. in Power Electronics from Nanyang Technological University (Singapore) in 2016. His research focuses on wide-bandgap power devices, high-frequency resonant converters, grid-forming inverters, and renewable energy integration. He has published 45+ papers in top-tier journals and conferences, holds 3 patents, and leads the Power Electronics research group within NEXUS Lab.",
+    biography: "Dr. Tanvir K. Das is an Associate Professor in the Department of Electrical and Electronic Engineering at Islamic University, Kushtia. He received his Ph.D. in Power Electronics from Nanyang Technological University (Singapore) in 2016. His research focuses on wide-bandgap power devices, high-frequency resonant converters, grid-forming inverters, and renewable energy integration. He has published 45+ papers in top-tier journals and conferences, holds 3 patents, and leads the Power Electronics research group within Smart Lab.",
     researchInterests: ["Power Electronics", "Wide Bandgap Devices", "Renewable Energy Systems", "Microgrids", "EV Charging"],
     education: [
       { degree: "Ph.D. in Electrical Engineering", institution: "Nanyang Technological University, Singapore", year: 2016 },
@@ -78,7 +78,7 @@ export const people = [
     position: "Master's Student (Year 2)",
     category: "Master's Students",
     email: "arafat.hassan@iu.ac.bd",
-    office: "Room 402, NEXUS Lab",
+    office: "Room 402, Smart Lab",
     biography: "Arafat Hassan is a 2nd-year M.Sc. student in Electrical and Electronic Engineering at Islamic University, Kushtia, under the supervision of Dr. Md. Jalal Uddin. He completed his B.Sc. Hons in EEE from BUET in 2023. His M.Sc. research focuses on vision-language models for robotic manipulation, foundation models in robotics, and sim-to-real transfer. He has published 6 papers at top robotics venues including ICRA, IROS, and CoRL.",
     researchInterests: ["Robot Learning", "Vision-Language Models", "Foundation Models", "Sim-to-Real Transfer", "Manipulation"],
     education: [
@@ -86,8 +86,8 @@ export const people = [
       { degree: "B.Sc. in Electrical and Electronic Engineering", institution: "Bangladesh University of Engineering and Technology", year: 2023 },
     ],
     experience: [
-      { role: "Master's Student", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2025–Present" },
-      { role: "Undergraduate Research Assistant", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2023–2025" },
+      { role: "Master's Student", institution: "Smart Lab, Islamic University, Kushtia", period: "2025–Present" },
+      { role: "Undergraduate Research Assistant", institution: "Smart Lab, Islamic University, Kushtia", period: "2023–2025" },
       { role: "Software Engineering Intern", institution: "Grameenphone IT", period: "2022–2023" },
     ],
     awards: [
@@ -112,7 +112,7 @@ export const people = [
     position: "Master's Student (Year 1)",
     category: "Master's Students",
     email: "nusrat.sultana@iu.ac.bd",
-    office: "Room 403, NEXUS Lab",
+    office: "Room 403, Smart Lab",
     biography: "Nusrat Sultana is a 1st-year M.Sc. student in Electrical and Electronic Engineering at Islamic University, Kushtia, co-supervised by Dr. Md. Jalal Uddin and Dr. Tanvir K. Das. She completed her B.Sc. Hons in EEE from Khulna University of Engineering and Technology (KUET) in 2024. Her research focuses on TinyML for edge devices, energy-harvesting aware scheduling, and federated learning on sensor networks.",
     researchInterests: ["TinyML", "Edge AI", "Energy Harvesting", "Wireless Sensor Networks", "Federated Learning"],
     education: [
@@ -120,7 +120,7 @@ export const people = [
       { degree: "B.Sc. in Electrical and Electronic Engineering", institution: "Khulna University of Engineering and Technology", year: 2024 },
     ],
     experience: [
-      { role: "Master's Student", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2025–Present" },
+      { role: "Master's Student", institution: "Smart Lab, Islamic University, Kushtia", period: "2025–Present" },
       { role: "Junior Research Engineer", institution: "BanglaLink Digital Communications", period: "2024–2025" },
     ],
     awards: [
@@ -144,14 +144,14 @@ export const people = [
     position: "Hons Student (B.Sc. Hons, 4th Year)",
     category: "Hons Students",
     email: "kamrul.islam@iu.ac.bd",
-    office: "Room 404, NEXUS Lab",
-    biography: "Md. Kamrul Islam is a 4th-year B.Sc. Hons student in Electrical and Electronic Engineering at Islamic University, Kushtia, working with NEXUS Lab under the supervision of Dr. Md. Jalal Uddin. His research focuses on wearable biosensors, flexible electronics, and continuous health monitoring systems.",
+    office: "Room 404, Smart Lab",
+    biography: "Md. Kamrul Islam is a 4th-year B.Sc. Hons student in Electrical and Electronic Engineering at Islamic University, Kushtia, working with Smart Lab under the supervision of Dr. Md. Jalal Uddin. His research focuses on wearable biosensors, flexible electronics, and continuous health monitoring systems.",
     researchInterests: ["Wearable Biosensors", "Flexible Electronics", "Health Monitoring", "Microfluidics", "Electrochemical Sensing"],
     education: [
       { degree: "B.Sc. in Electrical and Electronic Engineering", institution: "Islamic University, Kushtia", year: 2027, status: "In Progress" },
     ],
     experience: [
-      { role: "Hons Student & Undergraduate Researcher", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2026–Present" },
+      { role: "Hons Student & Undergraduate Researcher", institution: "Smart Lab, Islamic University, Kushtia", period: "2026–Present" },
       { role: "Research Intern", institution: "ICDDR,B - Biomedical Research Unit", period: "2025–2026" },
     ],
     awards: [
@@ -175,14 +175,14 @@ export const people = [
     position: "Hons Student (B.Sc. Hons, 4th Year)",
     category: "Hons Students",
     email: "rafiq.ahmed@iu.ac.bd",
-    office: "Room 405, NEXUS Lab",
+    office: "Room 405, Smart Lab",
     biography: "Rafiq Ahmed is a 4th-year B.Sc. Hons student in Electrical and Electronic Engineering at Islamic University, Kushtia, under the supervision of Dr. Tanvir K. Das. His research focuses on GaN-based high-frequency power converters, integrated magnetics, and thermal management for EV fast charging.",
     researchInterests: ["GaN Power Devices", "High-Frequency Converters", "Integrated Magnetics", "EV Charging", "Thermal Management"],
     education: [
       { degree: "B.Sc. in Electrical and Electronic Engineering", institution: "Islamic University, Kushtia", year: 2027, status: "In Progress" },
     ],
     experience: [
-      { role: "Hons Student & Undergraduate Researcher", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2026–Present" },
+      { role: "Hons Student & Undergraduate Researcher", institution: "Smart Lab, Islamic University, Kushtia", period: "2026–Present" },
       { role: "Undergraduate Teaching Assistant", institution: "Islamic University, Kushtia, Department of EEE", period: "2026–Present" },
     ],
     awards: [
@@ -206,7 +206,7 @@ export const people = [
     position: "Master's Student (Year 2)",
     category: "Master's Students",
     email: "farhana.hossain@iu.ac.bd",
-    office: "Room 406, NEXUS Lab",
+    office: "Room 406, Smart Lab",
     biography: "Farhana Hossain is a 2nd-year M.Sc. student in Electrical and Electronic Engineering at Islamic University, Kushtia, supervised by Dr. Md. Jalal Uddin. She received her B.Sc. Hons in EEE from Islamic University, Kushtia in 2023 with a CGPA of 3.87/4.00. Her thesis focuses on multi-modal sensor fusion for structural health monitoring, combining distributed fiber optic sensing with computer vision.",
     researchInterests: ["Structural Health Monitoring", "Sensor Fusion", "Fiber Optic Sensing", "Computer Vision", "Bayesian Inference"],
     education: [
@@ -214,8 +214,8 @@ export const people = [
       { degree: "B.Sc. in Electrical and Electronic Engineering", institution: "Islamic University, Kushtia", year: 2023 },
     ],
     experience: [
-      { role: "Master's Student", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2025–Present" },
-      { role: "Undergraduate Research Assistant", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2022–2023" },
+      { role: "Master's Student", institution: "Smart Lab, Islamic University, Kushtia", period: "2025–Present" },
+      { role: "Undergraduate Research Assistant", institution: "Smart Lab, Islamic University, Kushtia", period: "2022–2023" },
     ],
     awards: [
       "IU Merit Scholarship (2025–2027)",
@@ -238,7 +238,7 @@ export const people = [
     position: "Master's Student (Year 1)",
     category: "Master's Students",
     email: "rezaul.karim@iu.ac.bd",
-    office: "Room 407, NEXUS Lab",
+    office: "Room 407, Smart Lab",
     biography: "Md. Rezaul Karim is a 1st-year M.Sc. student in Electrical and Electronic Engineering at Islamic University, Kushtia, co-supervised by Dr. Md. Jalal Uddin and Dr. Tanvir K. Das. He completed his B.Sc. Hons in EEE from Islamic University of Technology (IUT) in 2024 with the Vice-Chancellor's Gold Medal. His research explores physics-informed graph neural networks for power system digital twins and real-time grid optimization.",
     researchInterests: ["Power Systems", "Graph Neural Networks", "Digital Twins", "Physics-Informed ML", "Smart Grid"],
     education: [
@@ -246,7 +246,7 @@ export const people = [
       { degree: "B.Sc. in Electrical and Electronic Engineering", institution: "Islamic University of Technology", year: 2024 },
     ],
     experience: [
-      { role: "Master's Student", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2024–Present" },
+      { role: "Master's Student", institution: "Smart Lab, Islamic University, Kushtia", period: "2024–Present" },
       { role: "Intern", institution: "Dhaka Electric Supply Company (DESCO)", period: "2023–2024" },
     ],
     awards: [
@@ -270,8 +270,8 @@ export const people = [
     position: "Research Scientist",
     category: "Research Scientists",
     email: "abdullah.mamun@iu.ac.bd",
-    office: "Room 310, NEXUS Lab",
-    biography: "Dr. Abdullah Al-Mamun joined NEXUS Lab as a Research Scientist in 2022 after completing his Ph.D. in Control Systems from the University of Toronto. His expertise lies in model predictive control, optimization-based motion planning, and safe reinforcement learning for robotic systems. He has published 25+ papers and serves as a technical mentor for M.Sc. and Hons students in the robotics group.",
+    office: "Room 310, Smart Lab",
+    biography: "Dr. Abdullah Al-Mamun joined Smart Lab as a Research Scientist in 2022 after completing his Ph.D. in Control Systems from the University of Toronto. His expertise lies in model predictive control, optimization-based motion planning, and safe reinforcement learning for robotic systems. He has published 25+ papers and serves as a technical mentor for M.Sc. and Hons students in the robotics group.",
     researchInterests: ["Model Predictive Control", "Optimization-Based Planning", "Safe RL", "Robotic Control", "Autonomous Systems"],
     education: [
       { degree: "Ph.D. in Electrical and Computer Engineering", institution: "University of Toronto, Canada", year: 2021 },
@@ -279,7 +279,7 @@ export const people = [
       { degree: "B.Sc. in Electrical Engineering", institution: "BUET", year: 2014 },
     ],
     experience: [
-      { role: "Research Scientist", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2022–Present" },
+      { role: "Research Scientist", institution: "Smart Lab, Islamic University, Kushtia", period: "2022–Present" },
       { role: "Postdoctoral Fellow", institution: "University of Toronto", period: "2021–2022" },
     ],
     awards: [
@@ -302,15 +302,15 @@ export const people = [
     position: "Research Assistant",
     category: "Research Assistants",
     email: "tasnim.ara@iu.ac.bd",
-    office: "Room 410, NEXUS Lab",
-    biography: "Tasnim Ara is a Research Assistant at NEXUS Lab, supporting the embedded systems and IoT research group. She completed her B.Sc. Hons in EEE from Islamic University, Kushtia in 2024 and is preparing for graduate studies. Her work focuses on LoRaWAN network deployment, sensor node firmware development, and field data collection for the environmental monitoring project.",
+    office: "Room 410, Smart Lab",
+    biography: "Tasnim Ara is a Research Assistant at Smart Lab, supporting the embedded systems and IoT research group. She completed her B.Sc. Hons in EEE from Islamic University, Kushtia in 2024 and is preparing for graduate studies. Her work focuses on LoRaWAN network deployment, sensor node firmware development, and field data collection for the environmental monitoring project.",
     researchInterests: ["IoT", "Wireless Sensor Networks", "LoRaWAN", "Embedded Firmware", "Field Deployment"],
     education: [
       { degree: "B.Sc. in Electrical and Electronic Engineering", institution: "Islamic University, Kushtia", year: 2024 },
     ],
     experience: [
-      { role: "Research Assistant", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2024–Present" },
-      { role: "Undergraduate Intern", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2023–2024" },
+      { role: "Research Assistant", institution: "Smart Lab, Islamic University, Kushtia", period: "2024–Present" },
+      { role: "Undergraduate Intern", institution: "Smart Lab, Islamic University, Kushtia", period: "2023–2024" },
     ],
     awards: [
       "Best Undergraduate Thesis Award, Islamic University, Kushtia (2024)",
@@ -332,7 +332,7 @@ export const people = [
     position: "Alumni - M.Sc. Graduate (2023)",
     category: "Alumni",
     email: "mahbub.rahman@ieee.org",
-    biography: "Md. Mahbubur Rahman completed his M.Sc. in EEE at NEXUS Lab from 2021 to 2023, working on reinforcement learning for robotic manipulation. He is currently a Control Systems Engineer at the Power Grid Company of Bangladesh. During his tenure at NEXUS, he published 6 papers and co-supervised 3 Hons research projects.",
+    biography: "Md. Mahbubur Rahman completed his M.Sc. in EEE at Smart Lab from 2021 to 2023, working on reinforcement learning for robotic manipulation. He is currently a Control Systems Engineer at the Power Grid Company of Bangladesh. During his tenure at Smart Lab, he published 6 papers and co-supervised 3 Hons research projects.",
     researchInterests: ["Reinforcement Learning", "Robotic Manipulation", "Control Theory", "Autonomous Systems"],
     education: [
       { degree: "M.Sc. in Electrical and Electronic Engineering", institution: "Islamic University, Kushtia", year: 2023 },
@@ -340,7 +340,7 @@ export const people = [
     ],
     experience: [
       { role: "Control Systems Engineer", institution: "Power Grid Company of Bangladesh", period: "2023–Present" },
-      { role: "Master's Student", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2021–2023" },
+      { role: "Master's Student", institution: "Smart Lab, Islamic University, Kushtia", period: "2021–2023" },
     ],
     awards: [
       "Best M.Sc. Thesis, Islamic University, Kushtia (2023)",
@@ -363,7 +363,7 @@ export const people = [
     position: "Alumni - M.Sc. Graduate (2022)",
     category: "Alumni",
     email: "sharmin.akter@ieee.org",
-    biography: "Sharmin Akter completed her M.Sc. in EEE at NEXUS Lab in 2022 under the supervision of Dr. Md. Jalal Uddin, with a thesis on 'Energy-Efficient Neuromorphic Computing for Edge AI'. She is currently a Research Engineer at Samsung Research, Bangladesh. Her M.Sc. work resulted in 4 conference papers and 1 patent filing.",
+    biography: "Sharmin Akter completed her M.Sc. in EEE at Smart Lab in 2022 under the supervision of Dr. Md. Jalal Uddin, with a thesis on 'Energy-Efficient Neuromorphic Computing for Edge AI'. She is currently a Research Engineer at Samsung Research, Bangladesh. Her M.Sc. work resulted in 4 conference papers and 1 patent filing.",
     researchInterests: ["Neuromorphic Computing", "Edge AI", "Low-Power Design", "Spiking Neural Networks"],
     education: [
       { degree: "M.Sc. in Electrical and Electronic Engineering", institution: "Islamic University, Kushtia", year: 2022 },
@@ -371,7 +371,7 @@ export const people = [
     ],
     experience: [
       { role: "Research Engineer", institution: "Samsung Research, Bangladesh", period: "2022–Present" },
-      { role: "Master's Student", institution: "NEXUS Research Laboratory, Islamic University, Kushtia", period: "2020–2022" },
+      { role: "Master's Student", institution: "Smart Lab, Islamic University, Kushtia", period: "2020–2022" },
     ],
     awards: [
       "Best M.Sc. Thesis, Islamic University, Kushtia (2022)",
@@ -390,7 +390,13 @@ export const people = [
   },
 ];
 
-export type Person = typeof people[0];
+export type Person = (typeof people)[number] & {
+  facebook?: string;
+  instagram?: string;
+  youtube?: string;
+  whatsapp?: string;
+  telegram?: string;
+};
 
 export const categories = [
   "Principal Investigator",

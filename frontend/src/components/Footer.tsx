@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
-import { LogoWordmark } from "@/assets/svg/logo";
+import main_logo from "../../src/assets/logo/lab-logo.png"
+
 import { MapPin, Mail, Phone, Globe } from "lucide-react";
 import {
   FaGithub,
@@ -8,9 +9,10 @@ import {
   FaXTwitter,
   FaYoutube,
 } from "react-icons/fa6";
-import { labInfo } from "@/data/lab";
+import { useSettings } from "@/lib/useContent";
 
 export function Footer() {
+  const settings = useSettings();
   const currentYear = new Date().getFullYear();
 
   const footerLinks = {
@@ -28,7 +30,7 @@ export function Footer() {
       { label: "Publications", href: "/publications" },
       { label: "People", href: "/people" },
       { label: "Facilities", href: "/facilities" },
-      { label: "News & Events", href: "/news" },
+      { label: "News & Events", href: "/news-and-events" },
     ],
     opportunities: [
       { label: "Join Our Lab", href: "/join" },
@@ -37,7 +39,7 @@ export function Footer() {
       { label: "Visiting Researchers", href: "/join#visiting" },
     ],
     about: [
-      { label: "About NEXUS Lab", href: "/about" },
+      { label: "About Smart Lab", href: "/about" },
       { label: "Principal Investigator", href: "/about#pi" },
       { label: "Mission & Vision", href: "/about#mission" },
       { label: "History", href: "/about#history" },
@@ -46,10 +48,10 @@ export function Footer() {
   };
 
   const socialLinks = [
-    { icon: FaGithub, href: "https://github.com/nexus-lab-iu", label: "GitHub" },
-    { icon: FaLinkedin, href: "https://linkedin.com/company/nexus-lab-iu", label: "LinkedIn" },
-    { icon: FaXTwitter, href: "https://twitter.com/nexus_lab_iu", label: "X (Twitter)" },
-    { icon: FaYoutube, href: "https://youtube.com/@nexuslab_iu", label: "YouTube" },
+    { icon: FaGithub, href: "https://github.com/smart-lab-iu", label: "GitHub" },
+    { icon: FaLinkedin, href: "https://linkedin.com/company/smart-lab-iu", label: "LinkedIn" },
+    { icon: FaXTwitter, href: "https://twitter.com/smart_lab_iu", label: "X (Twitter)" },
+    { icon: FaYoutube, href: "https://youtube.com/@smartlab_iu", label: "YouTube" },
   ];
 
   return (
@@ -59,8 +61,12 @@ export function Footer() {
 
           {/* Brand Column */}
           <div className="col-span-2 lg:col-span-2 space-y-6">
-            <Link to="/" className="inline-flex items-center" aria-label="NEXUS Research Laboratory - Home">
-              <LogoWordmark variant="default" height={40} aria-hidden="true" />
+            <Link to="/" className="inline-flex items-center" aria-label="Smart Lab - Home">
+                          <img
+              src={main_logo}
+              className="max-w-24"
+              alt="Smart Lab Logo"
+            />
             </Link>
 
             <p className="text-[var(--text-secondary)] text-sm leading-relaxed max-w-xs">
@@ -77,15 +83,15 @@ export function Footer() {
 
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <a href={`mailto:${labInfo.email}`} className="hover:text-[var(--accent-primary)] transition-colors">
-                  {labInfo.email}
+                <a href={`mailto:${settings.email}`} className="hover:text-[var(--accent-primary)] transition-colors">
+                  {settings.email}
                 </a>
               </div>
 
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <a href={`tel:${labInfo.phone}`} className="hover:text-[var(--accent-primary)] transition-colors">
-                  {labInfo.phone}
+                <a href={`tel:${settings.phone}`} className="hover:text-[var(--accent-primary)] transition-colors">
+                  {settings.phone}
                 </a>
               </div>
             </div>
@@ -166,7 +172,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-[var(--border-primary)] flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-[var(--text-tertiary)]">
-            © {currentYear} NEXUS Research Laboratory, Islamic University, Kushtia. All rights reserved.
+            © {currentYear} Smart Lab, Islamic University, Kushtia. All rights reserved.
           </p>
 
           <div className="flex items-center gap-6 text-sm text-[var(--text-tertiary)]">
@@ -187,7 +193,7 @@ export function Footer() {
           </summary>
 
           <div className="mt-3 p-4 bg-[var(--bg-tertiary)] rounded-lg text-xs text-[var(--text-tertiary)] leading-relaxed">
-            <p>{labInfo.disclaimer}</p>
+            <p>{settings.disclaimer}</p>
           </div>
         </details>
       </div>

@@ -1,0 +1,55 @@
+ .gitignore => frontend/.gitignore                  |   0
+ .oxlintrc.json => frontend/.oxlintrc.json          |   0
+ README.md => frontend/README.md                    |   0
+ index.html => frontend/index.html                  |   0
+ package-lock.json => frontend/package-lock.json    |   0
+ package.json => frontend/package.json              |   0
+ {public => frontend/public}/favicon.svg            |   0
+ {public => frontend/public}/icons.svg              |   0
+ {src => frontend/src}/App.css                      |   0
+ {src => frontend/src}/App.tsx                      |   0
+ {src => frontend/src}/assets/hero.png              | Bin
+ frontend/src/assets/logo/full_logo.jpeg            | Bin [31m0[m -> [32m57396[m bytes
+ frontend/src/assets/logo/lab-logo.png              | Bin [31m0[m -> [32m215107[m bytes
+ {src => frontend/src}/assets/react.svg             |   0
+ .../src}/assets/svg/hero-illustration.tsx          |   0
+ {src => frontend/src}/assets/svg/logo.tsx          |   0
+ .../src}/assets/svg/research-icons.tsx             | 355 [32m++++++++++++[m[31m---------[m
+ {src => frontend/src}/assets/vite.svg              |   0
+ {src => frontend/src}/components/Footer.tsx        |  10 [32m+[m[31m-[m
+ {src => frontend/src}/components/Header.tsx        |  11 [32m+[m[31m-[m
+ {src => frontend/src}/components/Layout.tsx        |   0
+ {src => frontend/src}/data/facilities.ts           |   0
+ {src => frontend/src}/data/lab.ts                  |   0
+ {src => frontend/src}/data/navigation.ts           |  15 [32m+[m[31m-[m
+ {src => frontend/src}/data/news.ts                 |   0
+ {src => frontend/src}/data/people.ts               |   0
+ {src => frontend/src}/data/projects.ts             |   0
+ {src => frontend/src}/data/publications.ts         |   0
+ frontend/src/data/research-areas.json              | 213 [32m+++++++++++++[m
+ {src => frontend/src}/hooks/useTheme.tsx           |   0
+ {src => frontend/src}/index.css                    |   0
+ {src => frontend/src}/main.tsx                     |   0
+ {src => frontend/src}/pages/About.tsx              |   0
+ {src => frontend/src}/pages/Contact.tsx            |   0
+ {src => frontend/src}/pages/Facilities.tsx         |   0
+ {src => frontend/src}/pages/FacilityDetail.tsx     |   0
+ {src => frontend/src}/pages/Home.tsx               |  22 [32m+[m[31m-[m
+ {src => frontend/src}/pages/Join.tsx               |   4 [32m+[m[31m-[m
+ {src => frontend/src}/pages/News.tsx               |   0
+ {src => frontend/src}/pages/NewsDetail.tsx         |   0
+ {src => frontend/src}/pages/NotFound.tsx           |   0
+ {src => frontend/src}/pages/People.tsx             |   0
+ {src => frontend/src}/pages/PersonDetail.tsx       |   0
+ {src => frontend/src}/pages/ProjectDetail.tsx      |   0
+ {src => frontend/src}/pages/Projects.tsx           |   3 [32m+[m[31m-[m
+ {src => frontend/src}/pages/PublicationDetail.tsx  |   0
+ {src => frontend/src}/pages/Publications.tsx       |   0
+ {src => frontend/src}/pages/Research.tsx           | 105 [32m+++[m[31m---[m
+ {src => frontend/src}/pages/ResearchDetail.tsx     | 205 [32m++++++[m[31m------[m
+ tsconfig.app.json => frontend/tsconfig.app.json    |   1 [32m+[m
+ tsconfig.json => frontend/tsconfig.json            |   0
+ tsconfig.node.json => frontend/tsconfig.node.json  |   0
+ vite.config.ts => frontend/vite.config.ts          |   0
+ src/data/research.ts                               | 214 [31m-------------[m
+ 54 files changed, 601 insertions(+), 557 deletions(-)

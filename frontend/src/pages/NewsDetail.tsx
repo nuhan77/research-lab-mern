@@ -1,10 +1,9 @@
-import { useParams, Link } from "react-router-dom";
+﻿import { useParams, Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { ChevronLeft, ChevronRight, Calendar, Award, BookOpen, Users, Mic, Zap, Share2 } from "lucide-react";
-import { news } from "@/data/news";
-import { people } from "@/data/people";
-import { projects } from "@/data/projects";
-import { publications } from "@/data/publications";
+import { ChevronLeft, ChevronRight, Calendar, Users, Zap, BookOpen, Award, Mic } from "lucide-react";
+import { useNewsItem, useNews, usePeople, useProjects, usePublications, useResearchAreas } from "@/lib/useContent";
+import { NewsCard } from "@/components/NewsCard";
+import { ContentImage } from "@/components/ContentImage";
 
 const categoryIcons = {
   Research: Zap,
@@ -16,155 +15,173 @@ const categoryIcons = {
   Collaborations: Users,
 } as const;
 
+function looksLikeHtml(value: string) {
+  return /<\/?[a-z][\s\S]*>/i.test(value);
+}
+
+function NewsContent({ content }: { content: string }) {
+  const value = content?.trim() ?? "";
+  if (!value) return null;
+
+  if (looksLikeHtml(value)) {
+    return <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6" dangerouslySetInnerHTML={{ __html: value }} />;
+  }
+
+  // Plain text from MongoDB/admin: preserve paragraphs/line breaks.
+  const paragraphs = value.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  return (
+    <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6">
+      {paragraphs.length > 0 ? (
+        paragraphs.map((para, i) => (
+          <p key={i} className="text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">
+            {para}
+          </p>
+        ))
+      ) : (
+        <p className="text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">{value}</p>
+      )}
+    </div>
+  );
+}
+
 export function NewsDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const item = news.find(n => n.slug === slug);
-  
+  const item = useNewsItem(slug);
+  const news = useNews();
+  const people = usePeople();
+  const projects = useProjects();
+  const publications = usePublications();
+  const researchAreas = useResearchAreas();
+
   if (!item) return null;
 
-  const author = item.author ? people.find(p => p.name === item.author) : null;
-  const relatedProjects = item.relatedProjects ? projects.filter(p => item.relatedProjects!.includes(p.id)) : [];
-  const relatedPublications = item.relatedPublications ? publications.filter(p => item.relatedPublications!.includes(p.id)) : [];
-  const relatedPeople = item.relatedPeople ? people.filter(p => item.relatedPeople!.includes(p.id)) : [];
+  const relatedProjects = item.relatedProjects ? projects.filter((p) => item.relatedProjects!.includes(p.id)) : [];
+  const relatedPublications = item.relatedPublications ? publications.filter((p) => item.relatedPublications!.includes(p.id)) : [];
+  const relatedPeople = item.relatedPeople ? people.filter((p) => item.relatedPeople!.includes(p.id)) : [];
 
   const IconComponent = categoryIcons[item.category as keyof typeof categoryIcons] || Zap;
+  const hasQuickInfo = relatedProjects.length > 0 || relatedPublications.length > 0 || relatedPeople.length > 0;
+
+  const researchAreaName = (id?: string) => {
+    if (!id) return "—";
+    return researchAreas.find((a) => a.id === id)?.name ?? id;
+  };
 
   return (
     <>
-      {/* Page Header */}
-      <section className="py-16 lg:py-24 bg-[var(--bg-secondary)] border-b border-[var(--border-primary)]" aria-labelledby="page-title">
+      {/* Article Content */}
+      <section className="py-16 lg:py-24" aria-labelledby="page-title">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-          >
-            <Link to="/news" className="inline-flex items-center gap-2 text-sm text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] transition-colors mb-6">
-              <ChevronLeft className="w-4 h-4" /> Back to News
-            </Link>
-            <div className="flex items-center gap-3 mb-4">
-              <span className="px-3 py-1 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 rounded-full text-sm font-medium">
-                {item.category}
-              </span>
-              {item.featured && (
-                <span className="px-3 py-1 bg-[var(--accent-primary)] text-white rounded-full text-sm font-medium">Featured</span>
-              )}
-            </div>
-            <h1 id="page-title" className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-[var(--text-primary)] tracking-tight mb-6">
-              {item.title}
-            </h1>
-            <div className="flex flex-wrap items-center gap-6 text-sm text-[var(--text-tertiary)]">
-              <time className="flex items-center gap-1" dateTime={item.date}>
-                <Calendar className="w-4 h-4" />
-                {new Date(item.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
-              </time>
-              {author && (
-                <span className="flex items-center gap-1">
-                  <Users className="w-4 h-4" />
-                  {author.name}
-                </span>
-              )}
-              <div className="flex items-center gap-1">
-                <Share2 className="w-4 h-4" />
-                <button className="hover:text-[var(--accent-primary)] transition-colors">Share</button>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Article Content */}
-      <section className="py-20 lg:py-28" aria-labelledby="content-title">
-        <div className="mx-auto max-w-[1400px] px-4 md:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="grid lg:grid-cols-3 gap-12"
           >
-            <div className="lg:col-span-2 space-y-10">
-              {/* Featured Image Placeholder */}
-              <div className="aspect-video bg-[var(--bg-tertiary)] rounded-2xl relative overflow-hidden">
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <IconComponent className="w-16 h-16 text-[var(--accent-primary)]/30" />
+            <div className="lg:col-span-2 space-y-8">
+              <Link
+                to="/news-and-events"
+                className="inline-flex items-center gap-2 text-sm text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" /> Back to News
+              </Link>
+
+              {/* Featured Image */}
+              <div className="aspect-video bg-[var(--bg-tertiary)] rounded-2xl relative overflow-hidden border border-[var(--border-primary)]">
+                <ContentImage
+                  src={item.image}
+                  alt={item.title}
+                  loading="eager"
+                  imgClassName="h-full w-full object-cover"
+                  fallback={<IconComponent className="w-16 h-16 text-[var(--accent-primary)]/30" aria-hidden="true" />}
+                />
+              </div>
+
+              {/* Title + meta */}
+              <div className="space-y-3">
+                <h1
+                  id="page-title"
+                  className="font-serif text-3xl md:text-4xl lg:text-5xl font-medium text-[var(--text-primary)] tracking-tight"
+                >
+                  {item.title}
+                </h1>
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <span className="px-3 py-1 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 rounded-full font-medium">
+                    {item.category}
+                  </span>
+                  <time className="inline-flex items-center gap-1.5 text-[var(--text-tertiary)]" dateTime={item.date}>
+                    <Calendar className="w-4 h-4" aria-hidden="true" />
+                    {new Date(item.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                  </time>
                 </div>
               </div>
 
               {/* Article Body */}
-              <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6">
-                <div dangerouslySetInnerHTML={{ __html: item.content }} />
-              </div>
-
-              {/* Tags */}
-              <div className="flex flex-wrap items-center gap-3 pt-6 border-t border-[var(--border-primary)]">
-                <span className="text-sm font-medium text-[var(--text-secondary)]">Tags:</span>
-                <div className="flex flex-wrap gap-2">
-                  {item.tags.map((tag, index) => (
-                    <span key={index} className="px-3 py-1 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-full text-sm text-[var(--text-secondary)]">{tag}</span>
-                  ))}
-                </div>
-              </div>
+              <NewsContent content={item.content} />
             </div>
 
-            <aside className="space-y-8">
-              {/* Author Card */}
-              {author && (
+            <aside>
+              {hasQuickInfo && (
                 <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6 sticky top-24">
-                  <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-4">Author</h3>
-                  <Link to={`/people/${author.id}`} className="flex items-center gap-4 group">
-                    <div className="w-12 h-12 rounded-full bg-[var(--accent-primary)]/10 flex items-center justify-center shrink-0">
-                      <Users className="w-6 h-6 text-[var(--accent-primary)]" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">{author.name}</p>
-                      <p className="text-xs text-[var(--text-tertiary)]">{author.position}</p>
-                    </div>
-                  </Link>
-                </div>
-              )}
+                  <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-5">Quick Info</h3>
 
-              {/* Related Projects */}
-              {relatedProjects.length > 0 && (
-                <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6 sticky top-24" style={{ top: author ? '240px' : '24px' }}>
-                  <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-4">Related Projects</h3>
-                  <div className="space-y-3">
-                    {relatedProjects.map(project => (
-                      <Link key={project.id} to={`/projects/${project.id}`} className="block p-3 bg-[var(--bg-secondary)] rounded-xl hover:bg-[var(--bg-tertiary)] transition-colors group">
-                        <p className="font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors truncate">{project.title}</p>
-                        <p className="text-xs text-[var(--text-tertiary)]">{project.category}</p>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
+                  <div className="space-y-6">
+                    {relatedProjects.length > 0 && (
+                      <div>
+                        <p className="text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wider mb-3">Related Projects</p>
+                        <ul className="space-y-3">
+                          {relatedProjects.map((project) => (
+                            <li key={project.id} className="border-b border-[var(--border-primary)] last:border-0 pb-3 last:pb-0">
+                              <Link
+                                to={`/projects/${project.id}`}
+                                className="block font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors leading-snug"
+                              >
+                                {project.title}
+                              </Link>
+                              <p className="text-xs text-[var(--text-tertiary)] mt-1">{project.category}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
-              {/* Related Publications */}
-              {relatedPublications.length > 0 && (
-                <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6 sticky top-24" style={{ top: author ? '460px' : '244px' }}>
-                  <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-4">Related Publications</h3>
-                  <div className="space-y-3">
-                    {relatedPublications.map(pub => (
-                      <Link key={pub.id} to={`/publications/${pub.id}`} className="block p-3 bg-[var(--bg-secondary)] rounded-xl hover:bg-[var(--bg-tertiary)] transition-colors group">
-                        <p className="font-serif text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors line-clamp-2">{pub.title}</p>
-                        <p className="text-xs text-[var(--text-tertiary)]">{pub.year} • {pub.type}</p>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
+                    {relatedPublications.length > 0 && (
+                      <div>
+                        <p className="text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wider mb-3">Related Publications</p>
+                        <ul className="space-y-3">
+                          {relatedPublications.map((pub) => (
+                            <li key={pub.id} className="border-b border-[var(--border-primary)] last:border-0 pb-3 last:pb-0">
+                              <Link
+                                to={`/publications/${pub.id}`}
+                                className="block font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors leading-snug"
+                              >
+                                {pub.title}
+                              </Link>
+                              <p className="text-xs text-[var(--text-tertiary)] mt-1">{researchAreaName(pub.researchArea)}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
-              {/* Related People */}
-              {relatedPeople.length > 0 && (
-                <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6 sticky top-24" style={{ top: '680px' }}>
-                  <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-4">Related People</h3>
-                  <div className="space-y-3">
-                    {relatedPeople.map(person => (
-                      <Link key={person.id} to={`/people/${person.id}`} className="block p-3 bg-[var(--bg-secondary)] rounded-xl hover:bg-[var(--bg-tertiary)] transition-colors group">
-                        <p className="font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">{person.name}</p>
-                        <p className="text-xs text-[var(--text-tertiary)]">{person.position}</p>
-                      </Link>
-                    ))}
+                    {relatedPeople.length > 0 && (
+                      <div>
+                        <p className="text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wider mb-3">Related People</p>
+                        <ul className="space-y-3">
+                          {relatedPeople.map((person) => (
+                            <li key={person.id} className="border-b border-[var(--border-primary)] last:border-0 pb-3 last:pb-0">
+                              <Link
+                                to={`/people/${person.id}`}
+                                className="block font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
+                              >
+                                {person.name}
+                              </Link>
+                              <p className="text-xs text-[var(--text-tertiary)] mt-1">{person.position}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -189,42 +206,15 @@ export function NewsDetail() {
           </motion.div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {news.filter(n => n.id !== item.id).slice(0, 3).map((otherItem, index) => (
-              <motion.article
-                key={otherItem.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.5, delay: index * 0.1, ease: [0.25, 0.46, 0.45, 0.94] }}
-                className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden hover:border-[var(--accent-primary)]/50 hover:shadow-xl transition-all duration-300"
-              >
-                <div className="aspect-video bg-[var(--bg-tertiary)] relative overflow-hidden">
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    {(() => {
-                      const Icon = categoryIcons[otherItem.category as keyof typeof categoryIcons] || Zap;
-                      return <Icon className="w-12 h-12 text-[var(--accent-primary)]/50" />;
-                    })()}
-                  </div>
-                  <div className="absolute top-4 left-4">
-                    <span className="px-2.5 py-1 text-xs font-medium bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 rounded-full">
-                      {otherItem.category}
-                    </span>
-                  </div>
-                </div>
-                <div className="p-6 space-y-3">
-                  <time className="text-sm text-[var(--text-tertiary)]" dateTime={otherItem.date}>
-                    {new Date(otherItem.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
-                  </time>
-                  <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors line-clamp-2">{otherItem.title}</h3>
-                  <p className="text-[var(--text-secondary)] text-sm leading-relaxed line-clamp-2">{otherItem.shortDescription}</p>
-                  <Link to={`/news/${otherItem.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80">Read More <ChevronRight className="w-3.5 h-3.5" /></Link>
-                </div>
-              </motion.article>
+            {news.filter((n) => n.id !== item.id).slice(0, 3).map((otherItem, index) => (
+              <NewsCard key={otherItem.id} news={otherItem} delay={index * 0.1} />
             ))}
           </div>
 
           <div className="text-center mt-8">
-            <Link to="/news" className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80">View All News <ChevronRight className="w-4 h-4" /></Link>
+            <Link to="/news-and-events" className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80">
+              View All News <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>

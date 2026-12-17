@@ -1,20 +1,20 @@
-"use client";
+﻿"use client";
 
 import { useState, useMemo } from "react";
 import { motion } from "motion/react";
-import {Link} from "react-router-dom";
-import { X, Search, BookOpen, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
-import { publications, publicationTypes, publicationYears } from "@/data/publications";
-
-const allAuthors = [...new Set(publications.flatMap(p => p.authors))].sort();
+import { X, Search, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
+import { useContent } from "@/lib/useContent";
+import { PublicationCard } from "@/components/PublicationCard";
 
 export function Publications() {
+  const { publications, publicationTypes, publicationYears } = useContent();
+  const allAuthors = [...new Set(publications.flatMap(p => p.authors))].sort();
   const [selectedYear, setSelectedYear] = useState<string>("All");
   const [selectedType, setSelectedType] = useState<string>("All");
   const [selectedAuthor, setSelectedAuthor] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"year" | "title" | "type">("year");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [sortBy, setSortBy] = useState<"order" | "year" | "title" | "type">("order");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [showFilters, setShowFilters] = useState(false);
 
   const filteredPublications = useMemo(() => {
@@ -32,14 +32,15 @@ export function Publications() {
 
     result.sort((a, b) => {
       let comparison = 0;
-      if (sortBy === "year") comparison = a.year - b.year;
+      if (sortBy === "order") comparison = ((a as any).ordering ?? 0) - ((b as any).ordering ?? 0) || b.year - a.year;
+      else if (sortBy === "year") comparison = a.year - b.year || ((a as any).ordering ?? 0) - ((b as any).ordering ?? 0);
       else if (sortBy === "title") comparison = a.title.localeCompare(b.title);
       else if (sortBy === "type") comparison = a.type.localeCompare(b.type);
       return sortOrder === "asc" ? comparison : -comparison;
     });
 
     return result;
-  }, [selectedYear, selectedType, selectedAuthor, searchQuery, sortBy, sortOrder]);
+  }, [publications, selectedYear, selectedType, selectedAuthor, searchQuery, sortBy, sortOrder]);
 
   const hasActiveFilters = selectedYear !== "All" || selectedType !== "All" || selectedAuthor !== "All" || searchQuery !== "";
 
@@ -170,9 +171,10 @@ export function Publications() {
                 <select
                   id="sort-by"
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as "year" | "title" | "type")}
+                  onChange={(e) => setSortBy(e.target.value as "order" | "year" | "title" | "type")}
                   className="px-3 py-2 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm font-medium text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] appearance-none pr-8"
                 >
+                  <option value="order">Order</option>
                   <option value="year">Year</option>
                   <option value="title">Title</option>
                   <option value="type">Type</option>
@@ -251,55 +253,7 @@ export function Publications() {
           ) : (
             <div className="space-y-4">
               {filteredPublications.map((pub, index) => (
-                <motion.article
-                  key={pub.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 0.5, delay: index * 0.03, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl p-6 hover:border-[var(--accent-primary)]/50 transition-all duration-300"
-                >
-                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 text-sm text-[var(--text-tertiary)] mb-2">
-                        <span className="px-2 py-0.5 bg-[var(--bg-tertiary)] rounded-full font-medium">{pub.type}</span>
-                        <span>•</span>
-                        <time dateTime={pub.year.toString()}>{pub.year}</time>
-                        {pub.doi && (
-                          <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-primary)] transition-colors" aria-label="DOI">
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        )}
-                      </div>
-                      <h3 className="font-serif text-lg md:text-xl font-medium text-[var(--text-primary)] mb-2 group-hover:text-[var(--accent-primary)] transition-colors">
-                        {pub.title}
-                      </h3>
-                      <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-1">
-                        {pub.authors.slice(0, 4).join(", ")}{pub.authors.length > 4 ? " et al." : ""}
-                      </p>
-                      <p className="text-[var(--text-tertiary)] text-sm">{pub.journal}</p>
-                      {pub.volume && (
-                        <p className="text-[var(--text-tertiary)] text-sm">Vol. {pub.volume}{pub.issue ? `, Issue ${pub.issue}` : ""}{pub.pages ? `, pp. ${pub.pages}` : ""}</p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {pub.pdfAvailable && (
-                        <Link
-                          to={`/publications/${pub.id}`}
-                          className="inline-flex items-center gap-1 px-4 py-2 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 border border-[var(--accent-primary)]/30 rounded-lg transition-colors"
-                        >
-                          <BookOpen className="w-4 h-4" aria-hidden="true" />
-                          View Paper
-                        </Link>
-                      )}
-                      {pub.doi && (
-                        <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="p-2 text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors" aria-label="Open DOI">
-                          <ExternalLink className="w-4 h-4" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </motion.article>
+                <PublicationCard key={pub.id} publication={pub} delay={index * 0.03} />
               ))}
             </div>
           )}

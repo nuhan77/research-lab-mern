@@ -10,7 +10,7 @@ export function Logo({
   variant = "default",
   size = 48,
   className = "",
-  ariaLabel = "NEXUS Research Laboratory",
+  ariaLabel = "Smart Lab",
   ...props
 }: LogoProps) {
   const colors = {
@@ -46,8 +46,8 @@ export function Logo({
       className={className}
       {...props}
     >
-      <title>NEXUS Research Laboratory Logo</title>
-      <desc>Stylized NEXUS monogram with interconnected nodes representing interdisciplinary research convergence</desc>
+      <title>Smart Lab Logo</title>
+      <desc>Smart Lab monogram with interconnected nodes representing interdisciplinary research convergence</desc>
       
       <defs>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
@@ -143,7 +143,7 @@ export function Logo({
         className="logo-pulse-ring"
       />
 
-      {/* NEXUS text mark */}
+      {/* SMART text mark */}
       <text
         x="60"
         y="105"
@@ -156,7 +156,7 @@ export function Logo({
         opacity={variant === "monochrome" ? 0.7 : 1}
         className="logo-text"
       >
-        NEXUS
+        SMART
       </text>
     </svg>
   );
@@ -166,7 +166,7 @@ export function LogoWordmark({
   variant = "default",
   height = 32,
   className = "",
-  ariaLabel = "NEXUS Research Laboratory",
+  ariaLabel = "Smart Lab",
   ...props
 }: Omit<LogoProps, "size"> & { height?: number }) {
   const colors = {
@@ -186,7 +186,7 @@ export function LogoWordmark({
       className={className}
       {...props}
     >
-      <title>NEXUS Research Laboratory Wordmark</title>
+      <title>Smart Lab Wordmark</title>
       
       <defs>
         <linearGradient id="wordmarkGradient" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -229,7 +229,7 @@ export function LogoWordmark({
         letterSpacing="4"
         fill="url(#wordmarkGradient)"
       >
-        NEXUS
+        SMART LAB
       </text>
       <text
         x="52"
@@ -241,7 +241,7 @@ export function LogoWordmark({
         fill={c.secondary}
         opacity="0.7"
       >
-        RESEARCH LABORATORY
+        INTELLIGENT SYSTEMS
       </text>
     </svg>
   );
@@ -251,7 +251,7 @@ export function LogoIcon({
   variant = "default",
   size = 32,
   className = "",
-  ariaLabel = "NEXUS Research Laboratory",
+  ariaLabel = "Smart Lab",
   ...props
 }: Omit<LogoProps, "size"> & { size?: number }) {
   return (

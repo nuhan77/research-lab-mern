@@ -2,34 +2,28 @@
 
 import { useState, useMemo } from "react";
 import { motion } from "motion/react";
-import {Link} from "react-router-dom";
-import { ChevronRight, X, Search, Calendar, Award, BookOpen, Users, Mic, Zap } from "lucide-react";
-import { news, newsCategories } from "@/data/news";
+import { Link } from "react-router-dom";
+import { X, Search, Zap, ArrowRight } from "lucide-react";
+import { useContent } from "@/lib/useContent";
+import { galleryData } from "@/data/gallery";
+import { NewsCard } from "@/components/NewsCard";
 
-const categoryIcons = {
-  Research: Zap,
-  Publications: BookOpen,
-  Awards: Award,
-  Conferences: Mic,
-  Events: Users,
-  "Student Achievements": Award,
-  Collaborations: Users,
-} as const;
+const GALLERY_PREVIEW_COUNT = 6;
 
 export function News() {
-  const [selectedCategory, setSelectedCategory] = useState<typeof newsCategories[number]>(newsCategories[0]);
+  const { news, newsCategories } = useContent();
+  const [selectedCategory, setSelectedCategory] = useState<string>(newsCategories[0]);
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredNews = useMemo(() => {
-    return news.filter(item => {
+    return news.filter((item) => {
       const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
-      const matchesSearch = searchQuery === "" || 
-        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.shortDescription.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+      const matchesSearch =
+        searchQuery === "" ||
+        item.title.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [news, selectedCategory, searchQuery]);
 
   const hasActiveFilters = selectedCategory !== "All" || searchQuery !== "";
 
@@ -67,7 +61,7 @@ export function News() {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)]" />
               <input
                 type="search"
-                placeholder="Search news by title, description, or tags..."
+                placeholder="Search news by title..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-12 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent"
@@ -135,56 +129,74 @@ export function News() {
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredNews.map((item, index) => (
-                <motion.article
-                  key={item.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.5, delay: index * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden hover:border-[var(--accent-primary)]/50 hover:shadow-xl transition-all duration-300"
-                >
-                  <div className="aspect-video bg-[var(--bg-tertiary)] relative overflow-hidden">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="text-center p-4">
-                        {(() => {
-                          const Icon = categoryIcons[item.category as keyof typeof categoryIcons] || Zap;
-                          return <Icon className="w-12 h-12 mx-auto mb-3 text-[var(--accent-primary)]/50" />;
-                        })()}
-                        <p className="text-[var(--text-tertiary)]">News Image</p>
-                      </div>
-                    </div>
-                    <div className="absolute top-4 left-4">
-                      <span className="px-2.5 py-1 text-xs font-medium bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 rounded-full">
-                        {item.category}
-                      </span>
-                    </div>
-                    {item.featured && (
-                      <div className="absolute top-4 right-4">
-                        <span className="px-2.5 py-1 text-xs font-medium bg-[var(--accent-primary)] text-white rounded-full">Featured</span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-6 space-y-3">
-                    <time className="text-sm text-[var(--text-tertiary)] flex items-center gap-1" dateTime={item.date}>
-                      <Calendar className="w-3.5 h-3.5" />
-                      {new Date(item.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
-                    </time>
-                    <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors line-clamp-2">{item.title}</h3>
-                    <p className="text-[var(--text-secondary)] text-sm leading-relaxed line-clamp-2">{item.shortDescription}</p>
-                    <div className="flex flex-wrap gap-1 pt-2">
-                      {item.tags.slice(0, 3).map((tag, i) => (
-                        <span key={i} className="px-2 py-0.5 text-xs bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] rounded-full border border-[var(--border-primary)]">{tag}</span>
-                      ))}
-                    </div>
-                    <Link to={`/news/${item.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 transition-colors">
-                      Read More
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </motion.article>
+                <NewsCard key={item.id} news={item} delay={index * 0.05} />
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Gallery */}
+      <section
+        className="py-16 lg:py-24 bg-[var(--bg-secondary)] border-t border-[var(--border-primary)]"
+        aria-labelledby="gallery-title"
+      >
+        <div className="mx-auto max-w-[1400px] px-4 md:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8"
+          >
+            <div>
+              <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider mb-3">
+                Gallery
+              </p>
+              <h2
+                id="gallery-title"
+                className="font-serif text-3xl md:text-4xl font-medium text-[var(--text-primary)] tracking-tight"
+              >
+                Lab in Action
+              </h2>
+              <p className="text-[var(--text-secondary)] mt-3 max-w-xl">
+                A look inside our workshops, deployments, and the everyday life of the
+                Smart Lab.
+              </p>
+            </div>
+            <Link
+              to="/gallery"
+              className="inline-flex items-center gap-2 px-5 py-3 bg-[var(--accent-primary)] text-white font-medium rounded-lg hover:bg-[var(--accent-primary)]/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-secondary)] shrink-0"
+            >
+              See More
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </motion.div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+            {galleryData.slice(0, GALLERY_PREVIEW_COUNT).map((item, index) => (
+              <motion.figure
+                key={item.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.4, delay: index * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
+                className="group relative overflow-hidden rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border-primary)]"
+              >
+                <div className="aspect-[4/3] overflow-hidden">
+                  <img
+                    src={item.src}
+                    alt={item.alt ?? item.caption}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-3 md:p-4 text-white text-xs md:text-sm leading-snug">
+                  {item.caption}
+                </figcaption>
+              </motion.figure>
+            ))}
+          </div>
         </div>
       </section>
     </>

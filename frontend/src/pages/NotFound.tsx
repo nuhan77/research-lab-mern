@@ -1,7 +1,8 @@
 import { motion } from "motion/react";
 import {Link} from "react-router-dom";
 import { Home, Search, BookOpen, Zap, Users, FlaskConical } from "lucide-react";
-import { LogoWordmark } from "@/assets/svg/logo";
+import main_logo from "../../src/assets/logo/lab-logo.png"
+
 
 export function NotFound() {
   return (
@@ -12,7 +13,13 @@ export function NotFound() {
         transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
         className="text-center max-w-md mx-auto"
       >
-        <LogoWordmark variant="default" height={48} className="mx-auto mb-8" />
+                    <Link to="/" className="inline-flex items-center" aria-label="Smart Lab - Home">
+                          <img
+              src={main_logo}
+              className="max-w-24"
+              alt="Smart Lab Logo"
+            />
+            </Link>
         
         <motion.div
           initial={{ scale: 0.8 }}
@@ -102,7 +109,7 @@ export function NotFound() {
         >
           <p className="text-[var(--text-secondary)] mb-4">Or search for what you need:</p>
           <form action="/search" className="flex gap-2 max-w-md mx-auto">
-            <label htmlFor="notfound-search" className="sr-only">Search NEXUS Lab</label>
+            <label htmlFor="notfound-search" className="sr-only">Search Smart Lab</label>
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)]" />
             <input
               id="notfound-search"

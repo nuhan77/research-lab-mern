@@ -5,20 +5,23 @@ import {
   BookOpen,
   GitBranch,
   Users,
-  ExternalLink,
   ArrowRight,
+  ChevronRight,
   Zap,
   Radio,
 } from "lucide-react";
 import { ResearchIcon, type ResearchIconName } from "@/assets/svg/research-icons";
-import researchAreas from "@/data/research-areas.json";
-import { projects } from "@/data/projects";
-import { publications } from "@/data/publications";
-import { people } from "@/data/people";
+import { useResearchArea, useProjects, usePublications, usePeople } from "@/lib/useContent";
+import { PersonCard } from "@/components/PersonCard";
+import { PublicationCard } from "@/components/PublicationCard";
 
 export function ResearchDetail() {
   const { areaId } = useParams<{ areaId: string }>();
-  const area = researchAreas.find((a) => a.id === areaId);
+  const area = useResearchArea(areaId);
+  console.log(area);
+  const projects = useProjects();
+  const publications = usePublications();
+  const people = usePeople();
 
   if (!area) {
     return (
@@ -239,7 +242,12 @@ export function ResearchDetail() {
                 </h3>
 
                 <dl className="space-y-4 text-sm">
-                  <div className="flex items-start gap-3">
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById("key-publications")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                    className="w-full flex items-start gap-3 text-left rounded-lg p-2 -m-2 cursor-pointer hover:bg-[var(--bg-secondary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                    aria-label="Scroll to related publications section"
+                  >
                     <BookOpen
                       className="w-5 h-5 text-[var(--accent-primary)] shrink-0 mt-0.5"
                       aria-hidden="true"
@@ -249,12 +257,17 @@ export function ResearchDetail() {
                         Related Publications
                       </dt>
                       <dd className="text-[var(--text-tertiary)]">
-                        {area.publicationsCount}
+                        {areaPublications.length}
                       </dd>
                     </div>
-                  </div>
+                  </button>
 
-                  <div className="flex items-start gap-3">
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById("related-projects")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                    className="w-full flex items-start gap-3 text-left rounded-lg p-2 -m-2 cursor-pointer hover:bg-[var(--bg-secondary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                    aria-label="Scroll to related projects section"
+                  >
                     <GitBranch
                       className="w-5 h-5 text-[var(--accent-primary)] shrink-0 mt-0.5"
                       aria-hidden="true"
@@ -264,12 +277,17 @@ export function ResearchDetail() {
                         Active Projects
                       </dt>
                       <dd className="text-[var(--text-tertiary)]">
-                        {area.projectsCount}
+                        {areaProjects.length}
                       </dd>
                     </div>
-                  </div>
+                  </button>
 
-                  <div className="flex items-start gap-3">
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById("research-team")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                    className="w-full flex items-start gap-3 text-left rounded-lg p-2 -m-2 cursor-pointer hover:bg-[var(--bg-secondary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                    aria-label="Scroll to research team section"
+                  >
                     <Users
                       className="w-5 h-5 text-[var(--accent-primary)] shrink-0 mt-0.5"
                       aria-hidden="true"
@@ -279,10 +297,10 @@ export function ResearchDetail() {
                         Team Members
                       </dt>
                       <dd className="text-[var(--text-tertiary)]">
-                        {area.teamMembers.length}
+                        {areaTeam.length}
                       </dd>
                     </div>
-                  </div>
+                  </button>
                 </dl>
               </div>
             </aside>
@@ -293,6 +311,7 @@ export function ResearchDetail() {
       {/* Projects */}
       {areaProjects.length > 0 && (
         <section
+          id="related-projects"
           className="py-20 lg:py-28 bg-[var(--bg-secondary)]"
           aria-labelledby="projects-title"
         >
@@ -330,7 +349,7 @@ export function ResearchDetail() {
                     delay: index * 0.1,
                     ease: [0.25, 0.46, 0.45, 0.94],
                   }}
-                  className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden hover:border-[var(--accent-primary)]/50 hover:shadow-xl transition-all duration-300"
+                  className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden hover:border-[var(--accent-primary)]/50 hover:shadow-xl transition-all duration-300 flex flex-col h-full"
                 >
                   <div className="aspect-video bg-[var(--bg-tertiary)] relative overflow-hidden">
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -355,34 +374,42 @@ export function ResearchDetail() {
                     </div>
                   </div>
 
-                  <div className="p-6 space-y-4">
-                    <div className="flex items-center gap-2 text-xs text-[var(--text-tertiary)]">
+                  <div className="p-6 flex flex-col flex-1 gap-4">
+                    <h3 className="font-serif text-xl font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
+                      <Link
+                        to={`/projects/${project.id}`}
+                        className="hover:text-[var(--accent-primary)] transition-colors"
+                      >
+                        {project.title}
+                      </Link>
+                    </h3>
+                    <p className="text-sm text-[var(--text-tertiary)]">
+                      <span className="font-medium text-[var(--text-secondary)]">Area:</span>{" "}
+                      {project.category}
+                      <span className="mx-2" aria-hidden="true">•</span>
                       <time dateTime={project.startDate}>
                         {new Date(project.startDate).getFullYear()}–
                         {project.endDate
                           ? new Date(project.endDate).getFullYear()
                           : "Present"}
                       </time>
-                    </div>
-
-                    <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
-                      {project.title}
-                    </h3>
-
-                    <p className="text-[var(--text-secondary)] text-sm leading-relaxed line-clamp-3">
+                    </p>
+                    <p className="text-[var(--text-secondary)] leading-relaxed line-clamp-3">
                       {project.shortDescription}
                     </p>
-
-                    <Link
-                      to={`/projects/${project.id}`}
-                      className="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 transition-colors"
-                    >
-                      View Project
-                      <ArrowRight
-                        className="w-3.5 h-3.5"
-                        aria-hidden="true"
-                      />
-                    </Link>
+                    <div className="mt-auto flex items-center justify-between gap-4 text-sm text-[var(--text-tertiary)] pt-4 border-t border-[var(--border-primary)]">
+                      <span className="flex items-center gap-1">
+                        <Users className="w-4 h-4" aria-hidden="true" />
+                        {project.teamMembers.length} members
+                      </span>
+                      <Link
+                        to={`/projects/${project.id}`}
+                        className="text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 font-medium flex items-center gap-1"
+                      >
+                        Details
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                      </Link>
+                    </div>
                   </div>
                 </motion.article>
               ))}
@@ -404,6 +431,7 @@ export function ResearchDetail() {
       {/* Publications */}
       {areaPublications.length > 0 && (
         <section
+          id="key-publications"
           className="py-20 lg:py-28"
           aria-labelledby="publications-title"
         >
@@ -430,68 +458,8 @@ export function ResearchDetail() {
             </motion.div>
 
             <div className="space-y-4">
-              {areaPublications.slice(0, 5).map((pub, index) => (
-                <motion.article
-                  key={pub.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{
-                    duration: 0.5,
-                    delay: index * 0.1,
-                    ease: [0.25, 0.46, 0.45, 0.94],
-                  }}
-                  className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl p-6 hover:border-[var(--accent-primary)]/50 transition-all duration-300"
-                >
-                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 text-sm text-[var(--text-tertiary)] mb-2">
-                        <span className="px-2 py-0.5 bg-[var(--bg-tertiary)] rounded-full font-medium">
-                          {pub.type}
-                        </span>
-                        <span>•</span>
-                        <time dateTime={pub.year.toString()}>{pub.year}</time>
-
-                        {pub.doi && (
-                          <a
-                            href={`https://doi.org/${pub.doi}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:text-[var(--accent-primary)] transition-colors"
-                          >
-                            <ExternalLink
-                              className="w-3.5 h-3.5"
-                              aria-label="DOI"
-                            />
-                          </a>
-                        )}
-                      </div>
-
-                      <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-2 group-hover:text-[var(--accent-primary)] transition-colors">
-                        {pub.title}
-                      </h3>
-
-                      <p className="text-[var(--text-secondary)] text-sm leading-relaxed">
-                        {pub.authors.slice(0, 3).join(", ")}
-                        {pub.authors.length > 3 ? " et al." : ""}
-                      </p>
-
-                      <p className="text-[var(--text-tertiary)] text-sm mt-1">
-                        {pub.journal}
-                      </p>
-                    </div>
-
-                    {pub.pdfAvailable && (
-                      <Link
-                        to={`/publications/${pub.id}`}
-                        className="inline-flex items-center gap-1 px-4 py-2 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 border border-[var(--accent-primary)]/30 rounded-lg transition-colors shrink-0"
-                      >
-                        <BookOpen className="w-4 h-4" aria-hidden="true" />
-                        View Paper
-                      </Link>
-                    )}
-                  </div>
-                </motion.article>
+              {areaPublications.map((pub, index) => (
+                <PublicationCard key={pub.id} publication={pub} delay={index * 0.1} />
               ))}
             </div>
 
@@ -511,6 +479,7 @@ export function ResearchDetail() {
       {/* Team Members */}
       {areaTeam.length > 0 && (
         <section
+          id="research-team"
           className="py-20 lg:py-28 bg-[var(--bg-secondary)]"
           aria-labelledby="team-title"
         >
@@ -538,45 +507,7 @@ export function ResearchDetail() {
 
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {areaTeam.map((member, index) => (
-                <motion.article
-                  key={member.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{
-                    duration: 0.5,
-                    delay: index * 0.1,
-                    ease: [0.25, 0.46, 0.45, 0.94],
-                  }}
-                  className="group text-center"
-                >
-                  <div className="relative aspect-square rounded-2xl overflow-hidden bg-[var(--bg-tertiary)] mb-4">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-24 h-24 rounded-full bg-[var(--accent-primary)]/10 flex items-center justify-center">
-                        <Users
-                          className="w-10 h-10 text-[var(--accent-primary)]"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </div>
-
-                    {member.category === "Principal Investigator" && (
-                      <div className="absolute -bottom-3 -right-3 bg-[var(--accent-primary)] text-white text-xs font-medium px-2 py-1 rounded-full">
-                        PI
-                      </div>
-                    )}
-                  </div>
-
-                  <h3 className="font-serif text-lg font-medium text-[var(--text-primary)]">
-                    {member.name}
-                  </h3>
-                  <p className="text-sm text-[var(--accent-primary)] font-medium">
-                    {member.position}
-                  </p>
-                  <p className="text-xs text-[var(--text-tertiary)] mt-1">
-                    {member.category}
-                  </p>
-                </motion.article>
+                <PersonCard key={member.id} person={member} delay={index * 0.1} />
               ))}
             </div>
           </div>

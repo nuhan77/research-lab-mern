@@ -1,64 +1,103 @@
 import { useParams, Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { ChevronLeft, BookOpen, ExternalLink, Calendar, FileText, Copy } from "lucide-react";
-import { publications } from "@/data/publications";
-import { people } from "@/data/people";
+import { BookOpen, ExternalLink, Calendar, FileText, ChevronLeft } from "lucide-react";
+import { usePublications, usePeople, useResearchArea, useProject } from "@/lib/useContent";
+import { PublicationCard } from "@/components/PublicationCard";
+import { PersonCard } from "@/components/PersonCard";
 
 export function PublicationDetail() {
   const { pubId } = useParams<{ pubId: string }>();
-  const pub = publications.find(p => p.id === pubId);
-  
+  const publications = usePublications();
+  const people = usePeople();
+  const pub = publications.find((p) => p.id === pubId);
+  const researchArea = useResearchArea(pub?.researchArea);
+  const project = useProject(pub?.projectId);
+
   if (!pub) return null;
 
-  const pubAuthors = pub.authors.map(authorName => {
-    const person = people.find(p => p.name === authorName);
+  const pubAuthors = pub.authors.map((authorName) => {
+    const person = people.find((p) => p.name === authorName);
     return { name: authorName, person };
   });
+  const matchedAuthors = pubAuthors
+    .map((a) => a.person)
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
-  const copyCitation = () => {
-    const citation = `${pub.authors.join(", ")}. "${pub.title}." ${pub.journal}, ${pub.year}.`;
-    navigator.clipboard.writeText(citation);
-  };
+  // Related publications are derived from shared project membership.
+  const relatedPublications = pub.projectId
+    ? publications
+        .filter((p) => p.id !== pub.id && p.projectId === pub.projectId)
+        .slice(0, 6)
+    : [];
+
+  const isJournalArticle = pub.type.toLowerCase().includes("journal");
+  const venueLabel = isJournalArticle ? "Journal" : "Published In";
+  const additionalInfo = [
+    pub.additionalInformation?.trim() || null,
+    pub.issue ? `Issue ${pub.issue}` : null,
+    pub.pages ? `Pages ${pub.pages}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  // Prefer an explicit PDF/document URL; fall back to the DOI page so the
+  // button never points at a non-existent route.
+  const pdfHref =
+    pub.pdfUrl?.trim() ||
+    pub.documentUrl?.trim() ||
+    (pub.doi ? `https://doi.org/${pub.doi}` : "");
+  const showPdfButton = pub.pdfAvailable && Boolean(pdfHref);
 
   return (
     <>
       {/* Page Header */}
-      <section className="py-16 lg:py-24 bg-[var(--bg-secondary)] border-b border-[var(--border-primary)]" aria-labelledby="page-title">
+      <section
+        className="py-16 lg:py-24 bg-[var(--bg-secondary)] border-b border-[var(--border-primary)]"
+        aria-labelledby="page-title"
+      >
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
           >
-            <Link to="/publications" className="inline-flex items-center gap-2 text-sm text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] transition-colors mb-6">
-              <ChevronLeft className="w-4 h-4" /> Back to Publications
+            <Link
+              to="/publications"
+              className="inline-flex items-center gap-2 text-sm text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] transition-colors mb-6"
+            >
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              Back to Publications
             </Link>
+
             <div className="flex items-start gap-4 mb-4">
               <div className="w-16 h-16 rounded-xl bg-[var(--accent-primary)]/10 flex items-center justify-center shrink-0">
-                <BookOpen className="w-8 h-8 text-[var(--accent-primary)]" />
+                <BookOpen className="w-8 h-8 text-[var(--accent-primary)]" aria-hidden="true" />
               </div>
-              <div>
-                <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider">{pub.type}</p>
-                <h1 id="page-title" className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-[var(--text-primary)] tracking-tight">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider">
+                  {pub.type}
+                </p>
+                <h1
+                  id="page-title"
+                  className="font-serif text-3xl md:text-4xl lg:text-5xl font-medium text-[var(--text-primary)] tracking-tight leading-tight"
+                >
                   {pub.title}
                 </h1>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-4 text-sm text-[var(--text-tertiary)]">
-              <span className="flex items-center gap-1"><Calendar className="w-4 h-4" /> {pub.year}</span>
-              {pub.volume && <span>Vol. {pub.volume}{pub.issue ? `, Issue ${pub.issue}` : ""}</span>}
-              {pub.pages && <span>pp. {pub.pages}</span>}
-              {pub.doi && (
-                <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-[var(--accent-primary)] transition-colors">
-                  <ExternalLink className="w-3.5 h-3.5" /> DOI
-                </a>
-              )}
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--text-tertiary)]">
+              <span className="flex items-center gap-1.5">
+                <Calendar className="w-4 h-4" aria-hidden="true" />
+                {pub.year}
+              </span>
+              {pub.journal && <span>{pub.journal}</span>}
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Main Content */}
+      {/* Details + Access */}
       <section className="py-20 lg:py-28" aria-labelledby="details-title">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
           <motion.div
@@ -69,151 +108,228 @@ export function PublicationDetail() {
             className="grid lg:grid-cols-3 gap-12"
           >
             <div className="lg:col-span-2 space-y-10">
-              {/* Authors */}
+              {/* Publication Details */}
               <div>
-                <h2 className="font-serif text-xl font-medium text-[var(--text-primary)] mb-4">Authors</h2>
-                <div className="flex flex-wrap gap-2">
-                  {pubAuthors.map((author, index) => (
-                    <span key={index} className="px-3 py-1.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-lg text-[var(--text-secondary)]">
-                      {author.person ? (
-                        <Link to={`/people/${author.person.id}`} className="hover:text-[var(--accent-primary)] transition-colors">{author.name}</Link>
-                      ) : (
-                        author.name
-                      )}
-                      {index < pubAuthors.length - 1 && <span className="text-[var(--text-tertiary)]">,</span>}
-                    </span>
-                  ))}
-                </div>
-              </div>
+                <h2
+                  id="details-title"
+                  className="font-serif text-3xl md:text-4xl font-medium text-[var(--text-primary)] tracking-tight mb-6"
+                >
+                  Publication Details
+                </h2>
+                <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6 md:p-8">
+                  <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-5 text-sm">
+                    <div>
+                      <dt className="font-medium text-[var(--text-secondary)] mb-1">Type</dt>
+                      <dd className="text-[var(--text-tertiary)]">{pub.type}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium text-[var(--text-secondary)] mb-1">Publication Year</dt>
+                      <dd className="text-[var(--text-tertiary)]">{pub.year}</dd>
+                    </div>
+                    {pub.journal && (
+                      <div className="sm:col-span-2">
+                        <dt className="font-medium text-[var(--text-secondary)] mb-1">{venueLabel}</dt>
+                        <dd className="text-[var(--text-tertiary)]">{pub.journal}</dd>
+                      </div>
+                    )}
+                    {pub.doi && (
+                      <div className="sm:col-span-2">
+                        <dt className="font-medium text-[var(--text-secondary)] mb-1">DOI</dt>
+                        <dd className="text-[var(--text-tertiary)]">
+                          <a
+                            href={`https://doi.org/${pub.doi}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 hover:text-[var(--accent-primary)] transition-colors break-all"
+                          >
+                            {pub.doi}
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          </a>
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
 
-              {/* Journal/Conference Info */}
-              <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6">
-                <h2 className="font-serif text-xl font-medium text-[var(--text-primary)] mb-4">Publication Details</h2>
-                <dl className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <dt className="font-medium text-[var(--text-secondary)]">Journal / Conference</dt>
-                    <dd className="text-[var(--text-tertiary)]">{pub.journal}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-medium text-[var(--text-secondary)]">Publication Year</dt>
-                    <dd className="text-[var(--text-tertiary)]">{pub.year}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-medium text-[var(--text-secondary)]">Publication Type</dt>
-                    <dd className="text-[var(--text-tertiary)]">{pub.type}</dd>
-                  </div>
-                  {pub.volume && (
-                    <div>
-                      <dt className="font-medium text-[var(--text-secondary)]">Volume</dt>
-                      <dd className="text-[var(--text-tertiary)]">{pub.volume}</dd>
+                  {additionalInfo && (
+                    <div className="mt-6 pt-6 border-t border-[var(--border-primary)]">
+                      <p className="text-sm text-[var(--text-tertiary)]">
+                        <span className="font-medium text-[var(--text-secondary)]">
+                          Additional Information:{" "}
+                        </span>
+                        {additionalInfo}
+                      </p>
                     </div>
                   )}
-                  {pub.issue && (
-                    <div>
-                      <dt className="font-medium text-[var(--text-secondary)]">Issue</dt>
-                      <dd className="text-[var(--text-tertiary)]">{pub.issue}</dd>
-                    </div>
-                  )}
-                  {pub.pages && (
-                    <div>
-                      <dt className="font-medium text-[var(--text-secondary)]">Pages</dt>
-                      <dd className="text-[var(--text-tertiary)]">{pub.pages}</dd>
-                    </div>
-                  )}
-                  {pub.doi && (
-                    <div className="col-span-2">
-                      <dt className="font-medium text-[var(--text-secondary)]">DOI</dt>
-                      <dd className="text-[var(--text-tertiary)]"><a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-primary)]">{pub.doi}</a></dd>
-                    </div>
-                  )}
-                </dl>
+                </div>
               </div>
 
               {/* Abstract */}
               <div>
-                <h2 id="details-title" className="font-serif text-2xl font-medium text-[var(--text-primary)] mb-4">Abstract</h2>
-                <div className="prose prose-[var(--text-secondary)] max-w-none bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6">
-                  <p>{pub.abstract}</p>
+                <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)] mb-4">
+                  Abstract
+                </h2>
+                <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6 md:p-8">
+                  <p className="text-[var(--text-secondary)] leading-relaxed">{pub.abstract}</p>
                 </div>
               </div>
 
-              {/* Keywords */}
+              {/* Authors */}
               <div>
-                <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)] mb-4">Keywords</h2>
-                <div className="flex flex-wrap gap-2">
-                  {pub.keywords.map((keyword, index) => (
-                    <span key={index} className="px-3 py-1.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-lg text-[var(--text-secondary)]">{keyword}</span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Citation */}
-              <div>
-                <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)] mb-4">Citation</h2>
-                <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6">
-                  <div className="flex items-start justify-between gap-4 mb-4">
-                    <code className="flex-1 text-sm text-[var(--text-secondary)] bg-transparent p-0 font-mono leading-relaxed">
-                      {pub.authors.join(", ")}. &ldquo;{pub.title}.&rdquo; <em>{pub.journal}</em>, {pub.year}.
-                      {pub.volume && ` Vol. ${pub.volume}`}{pub.issue && `, Issue ${pub.issue}`}{pub.pages && `, pp. ${pub.pages}`}.
-                      {pub.doi && ` DOI: ${pub.doi}`}
-                    </code>
-                    <button
-                      onClick={copyCitation}
-                      className="p-2 text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors shrink-0"
-                      aria-label="Copy citation"
-                    >
-                      <Copy className="w-5 h-5" />
-                    </button>
+                <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)] mb-4">
+                  Authors
+                </h2>
+                {matchedAuthors.length > 0 ? (
+                  <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                    {matchedAuthors.map((person, index) => (
+                      <PersonCard key={person.id} person={person} delay={index * 0.08} />
+                    ))}
                   </div>
-                  <div className="flex gap-2">
-                    <button className="px-4 py-2 bg-[var(--accent-primary)] text-white font-medium rounded-lg hover:bg-[var(--accent-primary)]/90 transition-all duration-200">Copy BibTeX</button>
-                    <button className="px-4 py-2 border border-[var(--border-primary)] text-[var(--text-primary)] font-medium rounded-lg hover:bg-[var(--bg-tertiary)] transition-all duration-200">Copy RIS</button>
-                    <button className="px-4 py-2 border border-[var(--border-primary)] text-[var(--text-primary)] font-medium rounded-lg hover:bg-[var(--bg-tertiary)] transition-all duration-200">Copy APA</button>
+                ) : (
+                  <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6">
+                    <p className="text-[var(--text-secondary)] leading-relaxed">
+                      {pub.authors.join(", ")}
+                    </p>
                   </div>
-                </div>
+                )}
+                {matchedAuthors.length > 0 && matchedAuthors.length < pubAuthors.length && (
+                  <p className="mt-4 text-sm text-[var(--text-tertiary)]">
+                    <span className="font-medium text-[var(--text-secondary)]">All authors: </span>
+                    {pub.authors.join(", ")}
+                  </p>
+                )}
               </div>
             </div>
 
-            <aside className="space-y-8">
-              {/* Actions */}
+            {/* Access */}
+            <aside>
               <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6 sticky top-24">
-                <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-4">Access</h3>
+                <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-4">
+                  Access
+                </h3>
                 <div className="space-y-3">
-                  {pub.pdfAvailable && (
-                    <Link to={`/publications/${pub.id}/pdf`} className="flex items-center gap-3 p-3 bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 rounded-xl hover:bg-[var(--accent-primary)]/20 transition-all">
-                      <FileText className="w-5 h-5 text-[var(--accent-primary)]" />
+                  {showPdfButton && (
+                    <a
+                      href={pdfHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 p-3 bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 rounded-xl hover:bg-[var(--accent-primary)]/20 transition-all"
+                    >
+                      <FileText className="w-5 h-5 text-[var(--accent-primary)]" aria-hidden="true" />
                       <span className="font-medium text-[var(--accent-primary)]">Download PDF</span>
-                    </Link>
-                  )}
-                  {pub.doi && (
-                    <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all">
-                      <ExternalLink className="w-5 h-5 text-[var(--text-secondary)]" />
-                      <span className="font-medium text-[var(--text-primary)]">View on Publisher Site</span>
                     </a>
                   )}
-                  <button onClick={copyCitation} className="flex items-center gap-3 p-3 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all w-full">
-                    <Copy className="w-5 h-5 text-[var(--text-secondary)]" />
-                    <span className="font-medium text-[var(--text-primary)]">Copy Citation</span>
-                  </button>
-                </div>
-              </div>
 
-              {/* Related Publications */}
-              <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6 sticky top-24" style={{ top: '380px' }}>
-                <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-4">Related Publications</h3>
-                <div className="space-y-3">
-                  {publications.filter(p => p.id !== pub.id && p.researchArea === pub.researchArea).slice(0, 5).map((related) => (
-                    <Link key={related.id} to={`/publications/${related.id}`} className="block p-3 bg-[var(--bg-secondary)] rounded-xl hover:bg-[var(--bg-tertiary)] transition-colors group">
-                      <p className="font-serif text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors line-clamp-2">{related.title}</p>
-                      <p className="text-xs text-[var(--text-tertiary)] mt-1">{related.year} • {related.type}</p>
-                    </Link>
-                  ))}
+                  {pub.doi && (
+                    <a
+                      href={`https://doi.org/${pub.doi}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 p-3 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all"
+                    >
+                      <ExternalLink className="w-5 h-5 text-[var(--text-secondary)]" aria-hidden="true" />
+                      <span className="font-medium text-[var(--text-primary)]">Publisher's Site</span>
+                    </a>
+                  )}
+
+                  {researchArea && (
+                    <div className="pt-3 mt-3 border-t border-[var(--border-primary)]">
+                      <p className="text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wider mb-3">
+                        Research Area
+                      </p>
+                      <Link
+                        to={`/research/${researchArea.id}`}
+                        className="flex items-start gap-3 p-3 bg-[var(--bg-secondary)] rounded-xl hover:bg-[var(--bg-tertiary)] transition-colors group"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
+                            {researchArea.name}
+                          </p>
+                          <p className="text-xs text-[var(--text-tertiary)] mt-0.5 line-clamp-2">
+                            {researchArea.shortDescription}
+                          </p>
+                        </div>
+                      </Link>
+                    </div>
+                  )}
+
+                  {project && (
+                    <div className={researchArea ? "mt-3" : "pt-3 mt-3 border-t border-[var(--border-primary)]"}>
+                      <p className="text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wider mb-3">
+                        Project
+                      </p>
+                      <Link
+                        to={`/projects/${project.id}`}
+                        className="flex items-start gap-3 p-3 bg-[var(--bg-secondary)] rounded-xl hover:bg-[var(--bg-tertiary)] transition-colors group"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
+                            {project.title}
+                          </p>
+                          <p className="text-xs text-[var(--text-tertiary)] mt-0.5 line-clamp-2">
+                            {project.shortDescription}
+                          </p>
+                        </div>
+                      </Link>
+                    </div>
+                  )}
+
+                  {!showPdfButton && !pub.doi && !researchArea && !project && (
+                    <p className="text-sm text-[var(--text-tertiary)]">
+                      No external access links available.
+                    </p>
+                  )}
                 </div>
               </div>
             </aside>
           </motion.div>
         </div>
       </section>
+
+      {/* Related Publications */}
+      {relatedPublications.length > 0 && (
+        <section
+          className="py-20 lg:py-28 bg-[var(--bg-secondary)]"
+          aria-labelledby="related-publications-title"
+        >
+          <div className="mx-auto max-w-[1400px] px-4 md:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+              className="mb-12"
+            >
+              <h2
+                id="related-publications-title"
+                className="font-serif text-3xl md:text-4xl font-medium text-[var(--text-primary)] tracking-tight mb-4"
+              >
+                Related Publications
+              </h2>
+              <p className="text-[var(--text-secondary)]">
+                More publications from this project.
+              </p>
+            </motion.div>
+
+            <div className="space-y-4">
+              {relatedPublications.map((related, index) => (
+                <PublicationCard key={related.id} publication={related} delay={index * 0.1} />
+              ))}
+            </div>
+
+            {researchArea && (
+              <div className="text-center mt-8">
+                <Link
+                  to={`/research/${researchArea.id}`}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 transition-colors"
+                >
+                  View Research Area
+                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
     </>
   );
 }

@@ -18,13 +18,15 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 import { FaXTwitter } from "react-icons/fa6";
-import { labInfo } from "@/data/lab";
-import { people } from "@/data/people";
+import { useSettings, usePeople } from "@/lib/useContent";
+import { contentApi } from "@/lib/api";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
 
 export function Contact() {
   const [formStatus, setFormStatus] = useState<FormStatus>("idle");
+  const settings = useSettings();
+  const people = usePeople();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -63,17 +65,23 @@ export function Contact() {
 
     setFormStatus("submitting");
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    // Demo success (no real email sent)
-    setFormStatus("success");
-    setFormData({
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-    });
+    try {
+      await contentApi.submitContact({
+        name: formData.name,
+        email: formData.email,
+        subject: formData.subject,
+        message: formData.message,
+      });
+      setFormStatus("success");
+      setFormData({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
+    } catch {
+      setFormStatus("error");
+    }
   };
 
   const handleChange = (
@@ -167,10 +175,10 @@ export function Contact() {
                     </h3>
 
                     <a
-                      href={`mailto:${labInfo.email}`}
+                      href={`mailto:${settings.email}`}
                       className="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
                     >
-                      {labInfo.email}
+                      {settings.email}
                     </a>
 
                     <p className="text-sm text-[var(--text-tertiary)] mt-1">
@@ -192,10 +200,10 @@ export function Contact() {
                     </h3>
 
                     <a
-                      href={`tel:${labInfo.phone}`}
+                      href={`tel:${settings.phone}`}
                       className="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
                     >
-                      {labInfo.phone}
+                      {settings.phone}
                     </a>
 
                     <p className="text-sm text-[var(--text-tertiary)] mt-1">
@@ -216,7 +224,7 @@ export function Contact() {
                     </h3>
 
                     <address className="text-[var(--text-secondary)] not-italic">
-                      {labInfo.address}
+                      {settings.address}
                     </address>
 
                     <p className="text-sm text-[var(--text-tertiary)] mt-1">
@@ -286,7 +294,7 @@ export function Contact() {
 
                 <div className="flex gap-4">
                   <a
-                    href="https://github.com/nexus-lab-iu"
+                    href="https://github.com/smart-lab-iu"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all"
@@ -296,7 +304,7 @@ export function Contact() {
                   </a>
 
                   <a
-                    href="https://linkedin.com/company/nexus-lab-iu"
+                    href="https://linkedin.com/company/smart-lab-iu"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all"
@@ -306,7 +314,7 @@ export function Contact() {
                   </a>
 
                   <a
-                    href="https://twitter.com/nexus_lab_iu"
+                    href="https://twitter.com/smart_lab_iu"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all"
@@ -316,7 +324,7 @@ export function Contact() {
                   </a>
 
                   <a
-                    href="https://youtube.com/@nexuslab_iu"
+                    href="https://youtube.com/@smartlab_iu"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all"

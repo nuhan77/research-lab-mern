@@ -1,0 +1,394 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="100%" height="100%" style="background-color: #060b14; overflow: hidden;">
+  <defs>
+    <!-- Glow Filters -->
+    <filter id="glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="glow-gold" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="glow-green" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Gradients -->
+    <linearGradient id="chip-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#13233d" stop-opacity="0.75" />
+      <stop offset="50%" stop-color="#0b1526" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#182c4d" stop-opacity="0.7" />
+    </linearGradient>
+
+    <linearGradient id="chip-border" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.5" />
+      <stop offset="50%" stop-color="#1e293b" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.5" />
+    </linearGradient>
+
+    <linearGradient id="flow-cyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.15" />
+      <stop offset="50%" stop-color="#00f0ff" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.15" />
+    </linearGradient>
+
+    <linearGradient id="flow-emerald" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669" stop-opacity="0.15" />
+      <stop offset="50%" stop-color="#10b981" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#059669" stop-opacity="0.15" />
+    </linearGradient>
+
+    <radialGradient id="droplet-grad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="45%" stop-color="#f59e0b" />
+      <stop offset="90%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#78350f" />
+    </radialGradient>
+
+    <!-- Background Scientific Grid Pattern -->
+    <pattern id="micro-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.75" opacity="0.5" />
+      <circle cx="40" cy="40" r="1" fill="#334155" opacity="0.6" />
+    </pattern>
+
+    <!-- Motion Paths for Droplets & Fluid Particles -->
+    <!-- Top Sheath Flow -->
+    <path id="path-sheath-top" d="M 40 160 L 210 160 L 310 272 L 450 272" fill="none" />
+    <!-- Bottom Sheath Flow -->
+    <path id="path-sheath-bot" d="M 40 440 L 210 440 L 310 328 L 450 328" fill="none" />
+    <!-- Central Droplet & Serpentine Mixer Path -->
+    <path id="path-main-droplet" d="M 40 300 L 490 300 L 490 215 L 555 215 L 555 385 L 620 385 L 620 215 L 685 215 L 685 385 L 750 385 L 750 300 L 890 300" fill="none" />
+    <!-- Upper Outlet Split -->
+    <path id="path-out-top" d="M 890 300 L 970 210 L 1160 210" fill="none" />
+    <!-- Lower Outlet Split -->
+    <path id="path-out-bot" d="M 890 300 L 970 390 L 1160 390" fill="none" />
+  </defs>
+
+  <style>
+    .streamline {
+      stroke-dasharray: 14 18;
+      animation: flowDash 1.4s linear infinite;
+    }
+    .streamline-fast {
+      stroke-dasharray: 18 22;
+      animation: flowDash 0.9s linear infinite;
+    }
+    .streamline-serpentine {
+      stroke-dasharray: 16 20;
+      animation: flowDash 1.1s linear infinite;
+    }
+    .pulse-ring {
+      animation: pulsePort 2.5s ease-in-out infinite;
+    }
+    .tech-text {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      fill: #64748b;
+      letter-spacing: 2px;
+      user-select: none;
+    }
+    .tech-highlight {
+      fill: #38bdf8;
+    }
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -64;
+      }
+    }
+    @keyframes pulsePort {
+      0%, 100% {
+        opacity: 0.4;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.9;
+        transform: scale(1.06);
+      }
+    }
+  </style>
+
+  <!-- Background Grid -->
+  <rect width="1200" height="600" fill="url(#micro-grid)" />
+
+  <!-- Subtle Ambient Glow Behind Chip -->
+  <ellipse cx="600" cy="300" rx="480" ry="200" fill="#0284c7" opacity="0.06" filter="url(#glow-cyan)" />
+
+  <!-- Microfluidic PDMS/Glass Chip Substrate -->
+  <g id="chip-substrate">
+    <!-- Outer Chip Shadow/Depth -->
+    <rect x="115" y="106" width="970" height="400" rx="20" fill="#020617" opacity="0.8" />
+    <!-- Main Glass Body -->
+    <rect x="110" y="100" width="980" height="400" rx="18" fill="url(#chip-glass)" stroke="url(#chip-border)" stroke-width="2" />
+    <!-- Inner Bevel Highlight -->
+    <rect x="118" y="108" width="964" height="384" rx="12" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1" />
+
+    <!-- Alignment Fiducial Marks (Crosshairs) -->
+    <g stroke="#334155" stroke-width="1" opacity="0.7">
+      <path d="M 140 130 L 156 130 M 148 122 L 148 138" />
+      <path d="M 1044 130 L 1060 130 M 1052 122 L 1052 138" />
+      <path d="M 140 470 L 156 470 M 148 462 L 148 478" />
+      <path d="M 1044 470 L 1060 470 M 1052 462 L 1052 478" />
+    </g>
+
+    <!-- Etched Chip Typography -->
+    <text x="175" y="134" class="tech-text">MICROFLUIDIC FLOW-FOCUSING ARRAY // <tspan class="tech-highlight">Re &lt; 1.0</tspan></text>
+    <text x="175" y="474" class="tech-text">STAGE I: DROPLET GENERATION</text>
+    <text x="515" y="474" class="tech-text">STAGE II: SERPENTINE MIXER</text>
+    <text x="860" y="474" class="tech-text">STAGE III: BIFURCATION</text>
+  </g>
+
+  <!-- Microchannel Walls (Outer Etched Grooves) -->
+  <g fill="none" stroke="#1e3a5f" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#path-sheath-top" />
+    <use href="#path-sheath-bot" />
+    <use href="#path-main-droplet" />
+    <use href="#path-out-top" />
+    <use href="#path-out-bot" />
+  </g>
+
+  <!-- Microchannel Inner Cavities -->
+  <g fill="none" stroke="#071120" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#path-sheath-top" />
+    <use href="#path-sheath-bot" />
+    <use href="#path-main-droplet" />
+    <use href="#path-out-top" />
+    <use href="#path-out-bot" />
+  </g>
+
+  <!-- Fluid Base Fill inside Channels -->
+  <g fill="none" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#path-sheath-top" stroke="url(#flow-cyan)" />
+    <use href="#path-sheath-bot" stroke="url(#flow-cyan)" />
+    <use href="#path-main-droplet" stroke="url(#flow-emerald)" />
+    <use href="#path-out-top" stroke="url(#flow-cyan)" />
+    <use href="#path-out-bot" stroke="url(#flow-emerald)" />
+  </g>
+
+  <!-- Animated Laminar Velocity Vector Streamlines -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top & Bottom Sheath Streamlines -->
+    <use href="#path-sheath-top" stroke="#00f0ff" stroke-width="2.5" opacity="0.65" class="streamline" />
+    <use href="#path-sheath-bot" stroke="#00f0ff" stroke-width="2.5" opacity="0.65" class="streamline" />
+
+    <!-- Central Inlet Streamline (Pre-Pinch) -->
+    <line x1="40" y1="300" x2="310" y2="300" stroke="#f59e0b" stroke-width="4" opacity="0.8" class="streamline-fast" />
+
+    <!-- Serpentine Channel Streamlines -->
+    <use href="#path-main-droplet" stroke="#10b981" stroke-width="2" opacity="0.5" class="streamline-serpentine" />
+
+    <!-- Bifurcation Outlet Streamlines -->
+    <use href="#path-out-top" stroke="#38bdf8" stroke-width="2.5" opacity="0.65" class="streamline" />
+    <use href="#path-out-bot" stroke="#10b981" stroke-width="2.5" opacity="0.65" class="streamline" />
+  </g>
+
+  <!-- Flow-Focusing Pinch Nozzle Highlight (Stage I) -->
+  <g filter="url(#glow-cyan)">
+    <path d="M 295 270 L 325 286 L 325 314 L 295 330" fill="none" stroke="#00f0ff" stroke-width="2" opacity="0.8" />
+    <circle cx="315" cy="300" r="18" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" opacity="0.7" />
+  </g>
+
+  <!-- Continuous Droplet Train (Infinite Loop via SMIL animateMotion) -->
+  <g id="droplet-stream" filter="url(#glow-gold)">
+    <!-- 12 Synchronized Droplets spaced evenly along the 12s infinite cycle -->
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="0s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="0s" />
+      </circle>
+    </g>
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="-1s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="-1s" />
+      </circle>
+    </g>
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="-2s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="-2s" />
+      </circle>
+    </g>
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="-3s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="-3s" />
+      </circle>
+    </g>
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="-4s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="-4s" />
+      </circle>
+    </g>
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="-5s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="-5s" />
+      </circle>
+    </g>
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="-6s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="-6s" />
+      </circle>
+    </g>
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="-7s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="-7s" />
+      </circle>
+    </g>
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="-8s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="-8s" />
+      </circle>
+    </g>
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="-9s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="-9s" />
+      </circle>
+    </g>
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="-10s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="-10s" />
+      </circle>
+    </g>
+    <g>
+      <circle r="8.5" fill="url(#droplet-grad)">
+        <animateMotion dur="12s" repeatCount="indefinite" begin="-11s">
+          <mpath href="#path-main-droplet" />
+        </animateMotion>
+        <animate attributeName="r" values="3;9;8.5;8.5;7.5" keyTimes="0;0.18;0.22;0.9;1" dur="12s" repeatCount="indefinite" begin="-11s" />
+      </circle>
+    </g>
+  </g>
+
+  <!-- Sorted/Bifurcated Outlet Droplets (Alternating Upper & Lower Channels) -->
+  <g filter="url(#glow-gold)">
+    <!-- Upper Outlet Droplets -->
+    <circle r="7.5" fill="url(#droplet-grad)">
+      <animateMotion dur="3s" repeatCount="indefinite" begin="0s">
+        <mpath href="#path-out-top" />
+      </animateMotion>
+    </circle>
+    <circle r="7.5" fill="url(#droplet-grad)">
+      <animateMotion dur="3s" repeatCount="indefinite" begin="-1.5s">
+        <mpath href="#path-out-top" />
+      </animateMotion>
+    </circle>
+
+    <!-- Lower Outlet Droplets (Offset by 0.75s for alternating sorting visual) -->
+    <circle r="7.5" fill="url(#droplet-grad)">
+      <animateMotion dur="3s" repeatCount="indefinite" begin="-0.75s">
+        <mpath href="#path-out-bot" />
+      </animateMotion>
+    </circle>
+    <circle r="7.5" fill="url(#droplet-grad)">
+      <animateMotion dur="3s" repeatCount="indefinite" begin="-2.25s">
+        <mpath href="#path-out-bot" />
+      </animateMotion>
+    </circle>
+  </g>
+
+  <!-- Sheath Tracer Micro-Particles -->
+  <g fill="#00f0ff" opacity="0.85">
+    <circle r="2.5">
+      <animateMotion dur="3.2s" repeatCount="indefinite" begin="0s">
+        <mpath href="#path-sheath-top" />
+      </animateMotion>
+    </circle>
+    <circle r="2.5">
+      <animateMotion dur="3.2s" repeatCount="indefinite" begin="-1.6s">
+        <mpath href="#path-sheath-top" />
+      </animateMotion>
+    </circle>
+    <circle r="2.5">
+      <animateMotion dur="3.2s" repeatCount="indefinite" begin="-0.8s">
+        <mpath href="#path-sheath-bot" />
+      </animateMotion>
+    </circle>
+    <circle r="2.5">
+      <animateMotion dur="3.2s" repeatCount="indefinite" begin="-2.4s">
+        <mpath href="#path-sheath-bot" />
+      </animateMotion>
+    </circle>
+  </g>
+
+  <!-- Inlet & Outlet Fluidic Ports (Reservoirs) -->
+  <g id="fluidic-ports">
+    <!-- Top Sheath Inlet -->
+    <g transform="translate(110, 160)">
+      <circle r="18" fill="#060b14" stroke="#00f0ff" stroke-width="2" />
+      <circle r="10" fill="#00f0ff" opacity="0.3" class="pulse-ring" />
+      <circle r="5" fill="#00f0ff" />
+      <text x="-75" y="4" class="tech-text" fill="#38bdf8">INLET A</text>
+    </g>
+
+    <!-- Dispersed Phase Central Inlet -->
+    <g transform="translate(110, 300)">
+      <circle r="20" fill="#060b14" stroke="#f59e0b" stroke-width="2.5" />
+      <circle r="12" fill="#f59e0b" opacity="0.35" class="pulse-ring" />
+      <circle r="6" fill="#fef08a" />
+      <text x="-75" y="4" class="tech-text" fill="#fbbf24">SAMPLE</text>
+    </g>
+
+    <!-- Bottom Sheath Inlet -->
+    <g transform="translate(110, 440)">
+      <circle r="18" fill="#060b14" stroke="#00f0ff" stroke-width="2" />
+      <circle r="10" fill="#00f0ff" opacity="0.3" class="pulse-ring" />
+      <circle r="5" fill="#00f0ff" />
+      <text x="-75" y="4" class="tech-text" fill="#38bdf8">INLET B</text>
+    </g>
+
+    <!-- Upper Outlet Port -->
+    <g transform="translate(1090, 210)">
+      <circle r="18" fill="#060b14" stroke="#38bdf8" stroke-width="2" />
+      <circle r="9" fill="#38bdf8" opacity="0.3" class="pulse-ring" />
+      <circle r="4.5" fill="#38bdf8" />
+      <text x="26" y="4" class="tech-text" fill="#38bdf8">OUT 01</text>
+    </g>
+
+    <!-- Lower Outlet Port -->
+    <g transform="translate(1090, 390)">
+      <circle r="18" fill="#060b14" stroke="#10b981" stroke-width="2" />
+      <circle r="9" fill="#10b981" opacity="0.3" class="pulse-ring" />
+      <circle r="4.5" fill="#10b981" />
+      <text x="26" y="4" class="tech-text" fill="#10b981">OUT 02</text>
+    </g>
+  </g>
+</svg>

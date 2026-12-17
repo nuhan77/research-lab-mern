@@ -1,16 +1,18 @@
 "use client";
 
+import { MicrofluidicHero as ProjectIllustration } from "@/assets/svg/microfluidic-systems";
 import { useState, useMemo } from "react";
 import { motion } from "motion/react";
-import {Link} from "react-router-dom";
-import { ChevronRight, X, Search, GitBranch, Users } from "lucide-react";
-import { projects } from "@/data/projects";
+import { X, Search, GitBranch } from "lucide-react";
+import { ProjectCard } from "@/components/ProjectCard";
+import { useContent } from "@/lib/useContent";
 
-const categories = ["All", ...Array.from(new Set(projects.map(p => p.category)))] as string[];
 const statuses = ["All", "Ongoing", "Completed"] as const;
 
 export function Projects() {
-  const [selectedCategory, setSelectedCategory] = useState<typeof categories[number]>(categories[0]);
+  const { projects, projectCategories } = useContent();
+  const categories = ["All", ...projectCategories];
+  const [selectedCategory, setSelectedCategory] = useState<string>(categories[0]);
   const [selectedStatus, setSelectedStatus] = useState<typeof statuses[number]>(statuses[0]);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -24,27 +26,47 @@ export function Projects() {
         project.technologies.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
       return matchesCategory && matchesStatus && matchesSearch;
     });
-  }, [selectedCategory, selectedStatus, searchQuery]);
+  }, [projects, selectedCategory, selectedStatus, searchQuery]);
 
   const hasActiveFilters = selectedCategory !== "All" || selectedStatus !== "All" || searchQuery !== "";
 
   return (
     <>
       {/* Page Header */}
-      <section className="py-16 lg:py-24 bg-[var(--bg-secondary)] border-b border-[var(--border-primary)]" aria-labelledby="page-title">
-        <div className="mx-auto max-w-[1400px] px-4 md:px-8">
+      <section className="relative min-h-[60vh] lg:min-h-[70vh] flex items-center bg-[var(--bg-secondary)] border-b border-[var(--border-primary)] overflow-hidden" aria-labelledby="page-title">
+        {/* Background Illustration - Right Side */}
+
+
+{/* Background Illustration - Right Side */}
+<div
+  className="absolute inset-0 lg:inset-auto lg:left-1/2 lg:top-0 lg:bottom-0 lg:w-1/2 lg:max-w-[800px] pointer-events-none"
+  aria-hidden="true"
+>
+  <div className="absolute inset-0 z-10" />
+
+  <div className="absolute inset-0 opacity-90">
+    <ProjectIllustration
+      theme={"light"}
+      interactive
+      background="transparent"
+    />
+  </div>
+</div>
+
+        {/* Hero Content - Left Side */}
+        <div className="relative mx-auto max-w-[1400px] px-4 md:px-8 w-full lg:w-1/2 lg:max-w-[700px] z-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
           >
-            <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider mb-3">Projects</p>
+            {/* <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider mb-3">Projects</p>
             <h1 id="page-title" className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-[var(--text-primary)] tracking-tight mb-4">
               Research Projects
             </h1>
             <p className="text-lg text-[var(--text-secondary)] max-w-3xl leading-relaxed">
               Explore our ongoing and completed research projects spanning robotics, embedded systems, sensing, AI, and power electronics.
-            </p>
+            </p> */}
           </motion.div>
         </div>
       </section>
@@ -210,51 +232,11 @@ export function Projects() {
             <>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProjects.map((project, index) => (
-                  <motion.article
+                  <ProjectCard
                     key={project.id}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-100px" }}
-                    transition={{ duration: 0.5, delay: index * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-                    className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden hover:border-[var(--accent-primary)]/50 hover:shadow-xl transition-all duration-300"
-                  >
-                    <div className="aspect-video bg-[var(--bg-tertiary)] relative overflow-hidden">
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <GitBranch className="w-12 h-12 text-[var(--accent-primary)]/50" aria-hidden="true" />
-                      </div>
-                      <div className="absolute top-4 right-4">
-                        <span className={`px-2.5 py-1 text-xs font-medium rounded-full ${
-                          project.status === "Ongoing"
-                            ? "bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20"
-                            : "bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] border border-[var(--border-primary)]"
-                        }`}>
-                          {project.status}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="p-6 space-y-4">
-                      <div className="flex items-center gap-2 text-xs text-[var(--text-tertiary)]">
-                        <span className="px-2 py-0.5 bg-[var(--bg-tertiary)] rounded-full">{project.category}</span>
-                        <span>•</span>
-                        <time dateTime={project.startDate}>{new Date(project.startDate).getFullYear()}–{project.endDate ? new Date(project.endDate).getFullYear() : "Present"}</time>
-                      </div>
-                      <h3 className="font-serif text-xl font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">{project.title}</h3>
-                      <p className="text-[var(--text-secondary)] leading-relaxed line-clamp-3">{project.shortDescription}</p>
-                      <div className="flex items-center gap-4 text-sm text-[var(--text-tertiary)] pt-2 border-t border-[var(--border-primary)]">
-                        <span className="flex items-center gap-1">
-                          <Users className="w-4 h-4" aria-hidden="true" />
-                          {project.teamMembers.length} members
-                        </span>
-                        <Link
-                          to={`/projects/${project.id}`}
-                          className="text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 font-medium flex items-center gap-1"
-                        >
-                          Details
-                          <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-                        </Link>
-                      </div>
-                    </div>
-                  </motion.article>
+                    project={project}
+                    delay={index * 0.05}
+                  />
                 ))}
               </div>
             </>

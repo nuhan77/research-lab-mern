@@ -2,7 +2,6 @@
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import {
-  ChevronRight,
   ArrowRight,
   BookOpen,
   Zap,
@@ -14,10 +13,11 @@ import {
   Users,
   Layers,
 } from "lucide-react";
-import { ResearchIcon, type ResearchIconName } from "@/assets/svg/research-icons";
-import researchAreas from "@/data/research-areas.json";
+import { ResearchAreaCard } from "@/components/ResearchAreaCard";
+import { useResearchAreas } from "@/lib/useContent";
 
 export function Research() {
+  const researchAreas = useResearchAreas();
   return (
     <>
       {/* Page Header */}
@@ -71,58 +71,11 @@ export function Research() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {researchAreas.map((area, index) => (
-              <motion.article
+              <ResearchAreaCard
                 key={area.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{
-                  duration: 0.5,
-                  delay: index * 0.1,
-                  ease: [0.25, 0.46, 0.45, 0.94],
-                }}
-                className="group relative bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6 md:p-8 hover:border-[var(--accent-primary)]/50 hover:shadow-xl transition-all duration-300"
-              >
-                <div className="mb-6">
-                  <ResearchIcon
-                    name={area.svg as ResearchIconName}
-                    size={80}
-                    animated={true}
-                    className="text-[var(--accent-primary)] group-hover:scale-105 transition-transform duration-300"
-                    aria-hidden="true"
-                  />
-                </div>
-
-                <h2 className="font-serif text-xl md:text-2xl font-medium text-[var(--text-primary)] mb-3 group-hover:text-[var(--accent-primary)] transition-colors">
-                  {area.name}
-                </h2>
-
-                <p className="text-[var(--text-secondary)] leading-relaxed mb-6">
-                  {area.shortDescription}
-                </p>
-
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {area.keywords.slice(0, 5).map((keyword) => (
-                    <span
-                      key={keyword}
-                      className="px-2.5 py-1 text-xs font-medium bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] rounded-full border border-[var(--border-primary)]"
-                    >
-                      {keyword}
-                    </span>
-                  ))}
-                </div>
-
-                <Link
-                  to={`/research/${area.id}`}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 transition-colors group"
-                >
-                  Explore Research Area
-                  <ChevronRight
-                    className="w-4 h-4 group-hover:translate-x-1 transition-transform"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </motion.article>
+                area={area}
+                delay={index * 0.1}
+              />
             ))}
           </div>
         </div>
@@ -244,7 +197,7 @@ export function Research() {
 
               <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6">
                 <p className="text-lg leading-relaxed">
-                  At NEXUS Lab, we believe that transformative research emerges
+                  At Smart Lab, we believe that transformative research emerges
                   at the intersection of disciplines. Our approach combines
                   fundamental theoretical advances with practical, deployable
                   systems—always guided by scientific rigor, ethical

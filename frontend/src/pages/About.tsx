@@ -1,9 +1,12 @@
 import { motion } from "motion/react";
 import { Award, GraduationCap, Briefcase, Medal, MapPin, Mail, Phone, ExternalLink, ChevronRight } from "lucide-react";
-import { labInfo } from "@/data/lab";
-import { people } from "@/data/people";
+import { usePeople, useSettings, useAbout } from "@/lib/useContent";
+import { ContentImage } from "@/components/ContentImage";
 
 export function About() {
+  const people = usePeople();
+  const settings = useSettings();
+  const about = useAbout();
   const pi = people.find(p => p.category === "Principal Investigator");
   const faculty = people.filter(p => p.category === "Faculty Members");
   const awards = pi?.awards || [];
@@ -20,7 +23,7 @@ export function About() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
           >
-            <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider mb-3">About NEXUS Lab</p>
+            <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider mb-3">About Smart Lab</p>
             <h1 id="page-title" className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-[var(--text-primary)] tracking-tight">
               Advancing the Frontiers of Intelligent Systems
             </h1>
@@ -44,15 +47,15 @@ export function About() {
                   Mission & Vision
                 </h2>
                 <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6">
-                  <p className="text-lg leading-relaxed">{labInfo.mission}</p>
-                  <p className="text-lg leading-relaxed">{labInfo.vision}</p>
+                  <p className="text-lg leading-relaxed">{about.mission}</p>
+                  <p className="text-lg leading-relaxed">{about.vision}</p>
                 </div>
               </div>
 
               <div>
                 <h3 className="font-serif text-2xl font-medium text-[var(--text-primary)] mb-6">Research Philosophy</h3>
                 <div className="prose prose-[var(--text-secondary)] max-w-none space-y-4">
-                  <p>{labInfo.philosophy}</p>
+                  <p>{about.philosophy}</p>
                 </div>
               </div>
             </motion.div>
@@ -71,28 +74,28 @@ export function About() {
                     <MapPin className="w-5 h-5 text-[var(--accent-primary)] shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <dt className="font-medium text-[var(--text-secondary)]">Location</dt>
-                      <dd className="text-[var(--text-tertiary)]">{labInfo.location}</dd>
+                      <dd className="text-[var(--text-tertiary)]">{settings.location}</dd>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <Mail className="w-5 h-5 text-[var(--accent-primary)] shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <dt className="font-medium text-[var(--text-secondary)]">Email</dt>
-                      <dd className="text-[var(--text-tertiary)]"><a href={`mailto:${labInfo.email}`} className="hover:text-[var(--accent-primary)]">{labInfo.email}</a></dd>
+                      <dd className="text-[var(--text-tertiary)]"><a href={`mailto:${settings.email}`} className="hover:text-[var(--accent-primary)]">{settings.email}</a></dd>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <Phone className="w-5 h-5 text-[var(--accent-primary)] shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <dt className="font-medium text-[var(--text-secondary)]">Phone</dt>
-                      <dd className="text-[var(--text-tertiary)]">{labInfo.phone}</dd>
+                      <dd className="text-[var(--text-tertiary)]">{settings.phone}</dd>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <GraduationCap className="w-5 h-5 text-[var(--accent-primary)] shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <dt className="font-medium text-[var(--text-secondary)]">Established</dt>
-                      <dd className="text-[var(--text-tertiary)]">{labInfo.established}</dd>
+                      <dd className="text-[var(--text-tertiary)]">{settings.established}</dd>
                     </div>
                   </div>
                 </dl>
@@ -125,7 +128,7 @@ export function About() {
               Our History
             </h2>
             <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6">
-              <p>{labInfo.history}</p>
+              <p>{about.history}</p>
             </div>
           </motion.div>
         </div>
@@ -143,15 +146,20 @@ export function About() {
           >
             <div className="relative">
               <div className="aspect-square rounded-2xl overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border-primary)] sticky top-24">
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center p-8">
-                    <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-[var(--accent-primary)]/10 flex items-center justify-center">
-                      <GraduationCap className="w-12 h-12 text-[var(--accent-primary)]" aria-hidden="true" />
+                <ContentImage
+                  src={pi?.image}
+                  alt={pi?.name ?? "Principal Investigator"}
+                  imgClassName="h-full w-full object-cover"
+                  fallback={
+                    <div className="text-center p-8">
+                      <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-[var(--accent-primary)]/10 flex items-center justify-center">
+                        <GraduationCap className="w-12 h-12 text-[var(--accent-primary)]" aria-hidden="true" />
+                      </div>
+                      <p className="font-serif text-xl font-medium text-[var(--text-primary)]">{pi?.name}</p>
+                      <p className="text-sm text-[var(--text-tertiary)]">{pi?.position}</p>
                     </div>
-                    <p className="font-serif text-xl font-medium text-[var(--text-primary)]">{pi?.name}</p>
-                    <p className="text-sm text-[var(--text-tertiary)]">{pi?.position}</p>
-                  </div>
-                </div>
+                  }
+                />
               </div>
               <div className="absolute bottom-0 left-0 right-0 mx-auto mt-8 max-w-xs bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl p-4 shadow-xl">
                 <p className="font-mono text-3xl font-bold text-[var(--accent-primary)] text-center">15+</p>
@@ -302,9 +310,12 @@ export function About() {
               >
                 <div className="flex items-start gap-4">
                   <div className="relative w-20 h-20 rounded-xl bg-[var(--bg-tertiary)] shrink-0 overflow-hidden">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <GraduationCap className="w-8 h-8 text-[var(--accent-primary)]" aria-hidden="true" />
-                    </div>
+                    <ContentImage
+                      src={member.image}
+                      alt={member.name}
+                      imgClassName="h-full w-full object-cover"
+                      fallback={<GraduationCap className="w-8 h-8 text-[var(--accent-primary)]" aria-hidden="true" />}
+                    />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">{member.name}</h3>
@@ -347,7 +358,7 @@ export function About() {
                 The Department of Electrical and Electronic Engineering (EEE) offers B.Sc. Hons and M.Sc. 
                 programs with specializations in power systems, electronics, telecommunications, 
                 and control systems. The department houses well-equipped laboratories, including 
-                the NEXUS Research Laboratory, and maintains strong collaborations with industry 
+                Smart Lab, and maintains strong collaborations with industry 
                 and national research institutions.
               </p>
             </div>
@@ -374,7 +385,7 @@ export function About() {
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 items-center">
-            {labInfo.affiliations.map((aff, index) => (
+            {settings.affiliations.map((aff, index) => (
               <motion.div
                 key={aff.name}
                 initial={{ opacity: 0, scale: 0.9 }}

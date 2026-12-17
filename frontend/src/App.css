@@ -182,3 +182,47 @@
     border-right-color: var(--border);
   }
 }
+
+
+
+
+/* =========================================
+   MICROFLUIDIC ILLUSTRATION — LIGHT THEME
+========================================= */
+
+:root {
+  --mf-surface: #ffffff;
+  --mf-border: #dbe5ef;
+  --mf-grid: #cbd8e5;
+
+  --mf-text: #172b45;
+  --mf-muted: #718096;
+
+  --mf-channel-edge: #aebfd0;
+  --mf-channel-inner: #f1f6fa;
+
+  --mf-cyan: #0284c7;
+  --mf-green: #059669;
+  --mf-amber: #d97706;
+}
+
+/* =========================================
+   MICROFLUIDIC ILLUSTRATION — DARK THEME
+========================================= */
+
+.dark,
+[data-theme="dark"] {
+  --mf-surface: #0c1726;
+  --mf-border: #26384e;
+  --mf-grid: #263b52;
+
+  --mf-text: #e2edf8;
+  --mf-muted: #8fa4bb;
+
+  --mf-channel-edge: #3b536e;
+  --mf-channel-inner: #101d2c;
+
+  --mf-cyan: #38bdf8;
+  --mf-green: #34d399;
+  --mf-amber: #fbbf24;
+}

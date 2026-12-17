@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { ArrowRight, Users, Award, BookOpen, CheckCircle, Clock, Mail, MapPin, Calendar } from "lucide-react";
-import researchAreas from "@/data/research-areas.json";
+import { useResearchAreas } from "@/lib/useContent";
 
 const positions = [
   {
@@ -44,7 +44,7 @@ const positions = [
     ],
     duration: "3–6 months (summer or semester)",
     applicationDeadline: "Rolling basis",
-    howToApply: "Email CV and brief statement of interest to nexus-lab@iu.ac.bd",
+    howToApply: "Email CV and brief statement of interest to smart-lab@iu.ac.bd",
   },
   {
     id: "visiting",
@@ -89,6 +89,7 @@ const researchExpectations = [
 ];
 
 export function Join() {
+  const researchAreas = useResearchAreas();
   return (
     <>
       {/* Page Header */}
@@ -101,7 +102,7 @@ export function Join() {
           >
             <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider mb-3">Join Our Lab</p>
             <h1 id="page-title" className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-[var(--text-primary)] tracking-tight mb-4">
-              Research Opportunities at NEXUS Lab
+              Research Opportunities at Smart Lab
             </h1>
             <p className="text-lg text-[var(--text-secondary)] max-w-3xl leading-relaxed">
               We're looking for passionate researchers, engineers, and students to tackle the world's most challenging problems 
@@ -304,7 +305,7 @@ export function Join() {
                 Research Expectations
               </h2>
               <p className="text-[var(--text-secondary)] leading-relaxed mb-8">
-                Joining NEXUS Lab means becoming part of a research community committed to excellence, 
+                Joining Smart Lab means becoming part of a research community committed to excellence, 
                 collaboration, and real-world impact. Here's what we expect from our members:
               </p>
               <ul className="space-y-4">
@@ -340,7 +341,7 @@ export function Join() {
                     </div>
                   </div>
                 </a>
-                <a href="mailto:nexus-lab@iu.ac.bd?subject=Research%20Inquiry%3A%20[Your%20Name]" className="block p-4 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all">
+                <a href="mailto:smart-lab@iu.ac.bd?subject=Research%20Inquiry%3A%20[Your%20Name]" className="block p-4 border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 hover:bg-[var(--bg-tertiary)] transition-all">
                   <div className="flex items-center gap-3">
                     <Mail className="w-5 h-5 text-[var(--text-secondary)]" />
                     <div>

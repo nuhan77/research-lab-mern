@@ -1,22 +1,32 @@
-export const navItems = [
-  { key: "home", type: "link" as const, label: "Home", href: "/" },
-  { key: "about", type: "link" as const, label: "About", href: "/about" },
-  { key: "research", type: "link" as const, label: "Research", href: "/research" },
-  { key: "projects", type: "link" as const, label: "Projects", href: "/projects" },
-  { key: "publications", type: "link" as const, label: "Publications", href: "/publications" },
-  { key: "people", type: "link" as const, label: "People", href: "/people" },
-  { key: "news", type: "link" as const, label: "News", href: "/news" },
-  {
-    key: "more",
-    type: "dropdown" as const,
-    label: "More",
-    href: "#",
-    children: [
-      { key: "facilities", label: "Facilities", href: "/facilities" },
-      { key: "join", label: "Join Our Lab", href: "/join" },
-    ],
-  },
-  { key: "contact", type: "link" as const, label: "Contact", href: "/contact" },
-] as const;
+export type NavChild = {
+  key: string;
+  label: string;
+  href: string;
+};
 
-export type NavItem = typeof navItems[0];
+export type NavItem =
+  | {
+      key: string;
+      type: "link";
+      label: string;
+      href: string;
+      children?: undefined;
+    }
+  | {
+      key: string;
+      type: "dropdown";
+      label: string;
+      href: string;
+      children: NavChild[];
+    };
+
+export const navItems: NavItem[] = [
+  { key: "home", type: "link", label: "Home", href: "/" },
+  { key: "about", type: "link", label: "About", href: "/about" },
+  { key: "research", type: "link", label: "Research", href: "/research" },
+  { key: "projects", type: "link", label: "Projects", href: "/projects" },
+  { key: "publications", type: "link", label: "Publications", href: "/publications" },
+  { key: "people", type: "link", label: "People", href: "/people" },
+  { key: "newsEvent", type: "link", label: "News & Events", href: "/news-and-events" },
+  { key: "contact", type: "link", label: "Contact", href: "/contact" },
+];

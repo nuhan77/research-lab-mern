@@ -145,12 +145,12 @@ export function Header() {
           <Link
             to="/"
             className="flex items-center gap-3 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] rounded-md -ml-1"
-            aria-label="NEXUS Research Laboratory - Home"
+            aria-label="Smart Lab - Home"
           >
             <img
               src={main_logo}
               className="max-w-24"
-              aria-hidden="true"
+              alt="Smart Lab Logo"
             />
           </Link>
 
@@ -404,7 +404,7 @@ export function Header() {
             >
               <div className="relative">
                 <label htmlFor="search-input" className="sr-only">
-                  Search NEXUS Lab
+                  Search Smart Lab
                 </label>
                 <Search
                   className="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-[var(--text-tertiary)]"

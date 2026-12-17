@@ -9,7 +9,7 @@ export interface HeroIllustrationProps extends SVGProps<SVGSVGElement> {
 export function HeroIllustration({
   animated = true,
   className = "",
-  ariaLabel = "NEXUS Research Laboratory - An interdisciplinary research environment connecting robotics, embedded systems, intelligent sensing, artificial intelligence, and renewable energy",
+  ariaLabel = "Smart Lab - An interdisciplinary research environment connecting robotics, embedded systems, intelligent sensing, artificial intelligence, and renewable energy",
   ...props
 }: HeroIllustrationProps) {
 
@@ -24,7 +24,7 @@ export function HeroIllustration({
       {...props}
     >
       <title>
-        NEXUS Research Laboratory - Interdisciplinary Research
+        Smart Lab - Interdisciplinary Research
       </title>
 
       <desc>
@@ -399,7 +399,7 @@ export function HeroIllustration({
           fontWeight="600"
           fill="var(--text-secondary, #64748b)"
         >
-          NEXUS / RESEARCH SYSTEMS
+          SMART / RESEARCH SYSTEMS
         </text>
 
         <text
@@ -1677,7 +1677,7 @@ export function HeroIllustration({
           textAnchor="end"
           fill="var(--text-secondary, #64748b)"
         >
-          NEXUS LABORATORY
+          SMART LABORATORY
         </text>
       </g>
     </svg>

@@ -2,15 +2,14 @@
 
 import { useState, useMemo } from "react";
 import { motion } from "motion/react";
-import {Link} from "react-router-dom";
-import { ChevronRight, X, Search, Users, GraduationCap, ExternalLink, Mail } from "lucide-react";
-import { people, categories, categoryOrder } from "@/data/people";
-
-const sortedCategories = [...categories].sort((a, b) => categoryOrder[a] - categoryOrder[b]);
+import { X, Search, Users } from "lucide-react";
+import { useContent } from "@/lib/useContent";
+import { PersonCard } from "@/components/PersonCard";
 
 export function People() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const { people, personCategories: sortedCategories } = useContent();
 
   const filteredPeople = useMemo(() => {
     return people.filter(person => {
@@ -21,7 +20,7 @@ export function People() {
         person.researchInterests.some(i => i.toLowerCase().includes(searchQuery.toLowerCase()));
       return matchesCategory && matchesSearch && person.isActive;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [people, selectedCategory, searchQuery]);
 
   const alumni = people.filter(p => p.isAlumni);
 
@@ -42,7 +41,7 @@ export function People() {
               Our Research Team
             </h1>
             <p className="text-lg text-[var(--text-secondary)] max-w-3xl leading-relaxed">
-              Meet the researchers, faculty, students, and alumni who make NEXUS Lab a vibrant interdisciplinary research community.
+              Meet the researchers, faculty, students, and alumni who make Smart Lab a vibrant interdisciplinary research community.
             </p>
           </motion.div>
         </div>
@@ -140,63 +139,7 @@ export function People() {
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredPeople.map((person, index) => (
-                <motion.article
-                  key={person.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.5, delay: index * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden hover:border-[var(--accent-primary)]/50 hover:shadow-xl transition-all duration-300"
-                >
-                  <div className="relative aspect-square overflow-hidden bg-[var(--bg-tertiary)]">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-24 h-24 rounded-full bg-[var(--accent-primary)]/10 flex items-center justify-center">
-                        <Users className="w-10 h-10 text-[var(--accent-primary)]" />
-                      </div>
-                    </div>
-                    {person.category === "Principal Investigator" && (
-                      <div className="absolute top-4 right-4 bg-[var(--accent-primary)] text-white text-xs font-medium px-2 py-1 rounded-full">PI</div>
-                    )}
-                    {person.category === "Faculty Members" && (
-                      <div className="absolute top-4 right-4 bg-[var(--bg-primary)]/90 backdrop-blur text-[var(--text-secondary)] text-xs font-medium px-2 py-1 rounded-full">Faculty</div>
-                    )}
-                  </div>
-                  <div className="p-5 space-y-3">
-                    <Link to={`/people/${person.id}`} className="block">
-                      <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">{person.name}</h3>
-                    </Link>
-                    <p className="text-sm text-[var(--accent-primary)] font-medium">{person.position}</p>
-                    <p className="text-xs text-[var(--text-tertiary)]">{person.category}</p>
-                    <div className="flex flex-wrap gap-1 pt-2">
-                      {person.researchInterests.slice(0, 3).map((interest, i) => (
-                        <span key={i} className="px-2 py-0.5 text-xs bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] rounded-full border border-[var(--border-primary)]">{interest}</span>
-                      ))}
-                      {person.researchInterests.length > 3 && (
-                        <span className="px-2 py-0.5 text-xs text-[var(--text-tertiary)]">+{person.researchInterests.length - 3} more</span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-3 pt-2 border-t border-[var(--border-primary)]">
-                      {person.email && (
-                        <a href={`mailto:${person.email}`} className="p-2 text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors" aria-label="Email">
-                          <Mail className="w-4 h-4" />
-                        </a>
-                      )}
-                      {person.googleScholar && (
-                        <a href={person.googleScholar} target="_blank" rel="noopener noreferrer" className="p-2 text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors" aria-label="Google Scholar">
-                          <GraduationCap className="w-4 h-4" />
-                        </a>
-                      )}
-                      {person.github && (
-                        <a href={person.github} target="_blank" rel="noopener noreferrer" className="p-2 text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors" aria-label="GitHub">
-                          <ExternalLink className="w-4 h-4" />
-                        </a>
-                      )}
-                      <Link to={`/people/${person.id}`} className="p-2 text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors" aria-label="View profile">
-                        <ChevronRight className="w-4 h-4" />
-                      </Link>
-                    </div>
-                  </div>
-                </motion.article>
+                <PersonCard key={person.id} person={person} delay={index * 0.05} />
               ))}
             </div>
           )}
@@ -222,40 +165,7 @@ export function People() {
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {alumni.map((person, index) => (
-                <motion.article
-                  key={person.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.5, delay: index * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden hover:border-[var(--accent-primary)]/50 hover:shadow-xl transition-all duration-300 opacity-70"
-                >
-                  <div className="relative aspect-square overflow-hidden bg-[var(--bg-tertiary)]">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-24 h-24 rounded-full bg-[var(--accent-primary)]/10 flex items-center justify-center">
-                        <GraduationCap className="w-10 h-10 text-[var(--accent-primary)]" />
-                      </div>
-                    </div>
-                    <div className="absolute top-4 right-4 bg-[var(--bg-tertiary)]/90 backdrop-blur text-[var(--text-tertiary)] text-xs font-medium px-2 py-1 rounded-full">Alumni</div>
-                  </div>
-                  <div className="p-5 space-y-3">
-                    <h3 className="font-serif text-lg font-medium text-[var(--text-primary)]">{person.name}</h3>
-                    <p className="text-sm text-[var(--text-secondary)]">{person.currentPosition || person.position}</p>
-                    <p className="text-xs text-[var(--text-tertiary)]">Graduated {person.graduationDate ? new Date(person.graduationDate).getFullYear() : "N/A"}</p>
-                    <div className="flex items-center gap-3 pt-2 border-t border-[var(--border-primary)]">
-                      {person.email && (
-                        <a href={`mailto:${person.email}`} className="p-2 text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors" aria-label="Email">
-                          <Mail className="w-4 h-4" />
-                        </a>
-                      )}
-                      {person.linkedin && (
-                        <a href={person.linkedin} target="_blank" rel="noopener noreferrer" className="p-2 text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-tertiary)] rounded-lg transition-colors" aria-label="LinkedIn">
-                          <ExternalLink className="w-4 h-4" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </motion.article>
+                <PersonCard key={person.id} person={person} delay={index * 0.05} />
               ))}
             </div>
           </div>
