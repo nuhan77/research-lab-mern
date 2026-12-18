@@ -1,9 +1,30 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { motion } from "motion/react";
+import { SmartLabLoader } from "@/utils/SmartLabLoader";
+import { useContent } from "@/lib/useContent";
+
+/** Pages that render immediately, without the centered loading screen. */
+const LOADING_EXEMPT_PATHS = ["/", "/about"];
 
 export function Layout() {
+  const { loading } = useContent();
+  const location = useLocation();
+
+  const isExempt = LOADING_EXEMPT_PATHS.includes(location.pathname);
+
+  // While the initial data load is in flight, gated pages show only the
+  // centered loader on an empty page — nothing else renders until it
+  // finishes.
+  if (loading && !isExempt) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)]">
+        <SmartLabLoader width="min(28vw, 180px)" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />

@@ -1,14 +1,17 @@
 "use client";
 
 /**
- * Global content layer for the public site.
+ * Public content provider — the site's own data layer.
  *
- * The provider fetches every public collection ONCE and shares it through
- * context, so a page never triggers its own duplicate fetch. It keeps the
- * bundled static data (`src/data/*`) as a fallback so the site still renders
- * when the backend is down. It also exposes the "processed" values (filter
- * categories, types, years, single-item lookups) that the pages need, all
- * computed from live data instead of the hard-coded static lists.
+ * Mirrors `admin/contexts/AdminContentContext.tsx`: the provider fetches every
+ * public collection ONCE when the app boots and shares the result through
+ * context, so visiting any page afterwards reads from memory and never issues
+ * a per-page request. It keeps the bundled static data (`src/data/*`) as a
+ * fallback so the site still renders when the backend is down.
+ *
+ * Only JSON metadata is loaded here. Image fields are plain URLs; their bytes
+ * are fetched by the `<img>` elements on the page that actually renders them,
+ * so Cloudinary images only load when the user visits that page.
  */
 import {
   createContext,
@@ -21,15 +24,15 @@ import {
 } from "react";
 import {
   contentApi,
-  type SiteSettings,
   type AboutContent,
   type HomeContent,
-  type ResearchArea,
+  type NewsItem,
   type Person,
   type Project,
   type Publication,
-  type NewsItem,
-} from "@/lib/api";
+  type ResearchArea,
+  type SiteSettings,
+} from "@/api";
 import { people as peopleFallback } from "@/data/people";
 import { projects as projectsFallback } from "@/data/projects";
 import { publications as publicationsFallback } from "@/data/publications";
@@ -121,6 +124,66 @@ function unique<T>(items: T[]): T[] {
   return [...new Set(items)];
 }
 
+/** The raw snapshot loaded from the backend (with static fallbacks applied). */
+interface ContentSnapshot {
+  people: Person[];
+  projects: Project[];
+  publications: Publication[];
+  news: NewsItem[];
+  researchAreas: ResearchArea[];
+  settings: SiteSettings;
+  about: AboutContent;
+  home: HomeContent;
+  usingFallback: boolean;
+}
+
+/**
+ * In-flight load shared across mounts. React StrictMode mounts the provider
+ * twice in development; this makes sure the second mount awaits the first
+ * request batch instead of issuing duplicates. Cleared once settled so a true
+ * remount (e.g. returning from /admin) can pick up fresh edits.
+ */
+let pendingLoad: Promise<ContentSnapshot> | null = null;
+
+function loadSnapshot(): Promise<ContentSnapshot> {
+  if (!pendingLoad) {
+    pendingLoad = (async () => {
+      const [p, pr, pub, n, ra, s, a, h] = await Promise.allSettled([
+        contentApi.people(),
+        contentApi.projects(),
+        contentApi.publications(),
+        contentApi.news(),
+        contentApi.researchAreas(),
+        contentApi.settings(),
+        contentApi.about(),
+        contentApi.home(),
+      ]);
+
+      let anyFallback = false;
+      const take = <T,>(res: PromiseSettledResult<T>, fallback: () => T): T => {
+        if (res.status === "fulfilled") return res.value;
+        anyFallback = true;
+        return fallback();
+      };
+
+      return {
+        people: take(p, () => peopleFallback),
+        projects: take(pr, () => projectsFallback),
+        publications: take(pub, () => publicationsFallback),
+        news: take(n, () => newsFallback),
+        researchAreas: take(ra, () => (researchAreasFallback ?? []) as ResearchArea[]),
+        settings: take(s, settingsFallback),
+        about: take(a, aboutFallback),
+        home: take(h, homeFallback),
+        usingFallback: anyFallback,
+      };
+    })().finally(() => {
+      pendingLoad = null;
+    });
+  }
+  return pendingLoad;
+}
+
 export interface ContentValue {
   // raw collections (API data, or static fallback when the API is down)
   people: Person[];
@@ -148,6 +211,7 @@ export interface ContentValue {
   getResearchArea: (id?: string) => ResearchArea | undefined;
 
   // meta
+  loading: boolean;
   ready: boolean;
   usingFallback: boolean;
   refresh: () => void;
@@ -172,35 +236,17 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const load = useCallback(() => {
     let active = true;
 
-    Promise.allSettled([
-      contentApi.people(),
-      contentApi.projects(),
-      contentApi.publications(),
-      contentApi.news(),
-      contentApi.researchAreas(),
-      contentApi.settings(),
-      contentApi.about(),
-      contentApi.home(),
-    ]).then((results) => {
+    void loadSnapshot().then((snapshot) => {
       if (!active) return;
-      const [p, pr, pub, n, ra, s, a, h] = results;
-      let anyFallback = false;
-
-      const take = <T,>(res: PromiseSettledResult<T>, fallback: () => T): T => {
-        if (res.status === "fulfilled") return res.value;
-        anyFallback = true;
-        return fallback();
-      };
-
-      setPeople(take(p, () => peopleFallback));
-      setProjects(take(pr, () => projectsFallback));
-      setPublications(take(pub, () => publicationsFallback));
-      setNews(take(n, () => newsFallback));
-      setResearchAreas(take(ra, () => (researchAreasFallback ?? []) as ResearchArea[]));
-      setSettings(take(s, settingsFallback));
-      setAbout(take(a, aboutFallback));
-      setHome(take(h, homeFallback));
-      setUsingFallback(anyFallback);
+      setPeople(snapshot.people);
+      setProjects(snapshot.projects);
+      setPublications(snapshot.publications);
+      setNews(snapshot.news);
+      setResearchAreas(snapshot.researchAreas);
+      setSettings(snapshot.settings);
+      setAbout(snapshot.about);
+      setHome(snapshot.home);
+      setUsingFallback(snapshot.usingFallback);
       setReady(true);
     });
 
@@ -260,13 +306,15 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       publicationYears,
       getPerson: (id?: string) => (id ? people.find((p) => p.id === id) : undefined),
       getProject: (id?: string) => (id ? projects.find((p) => p.id === id) : undefined),
-      getPublication: (id?: string) => (id ? publications.find((p) => p.id === id) : undefined),
+      getPublication: (id?: string) =>
+        (id ? publications.find((p) => p.id === id) : undefined),
       getNewsItem: (idOrSlug?: string) =>
         idOrSlug
           ? news.find((n) => n.id === idOrSlug || n.slug === idOrSlug)
           : undefined,
       getResearchArea: (id?: string) =>
         id ? researchAreas.find((a) => a.id === id) : undefined,
+      loading: !ready,
       ready,
       usingFallback,
       refresh: () => load(),

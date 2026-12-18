@@ -37,10 +37,14 @@ export interface ObjectListSubField {
   key: string;
   label: string;
   placeholder?: string;
-  type?: "text" | "number";
+  type?: "text" | "number" | "boolean";
   required?: boolean;
   /** Render width hint: "full" (default) or "half". */
   width?: "full" | "half";
+  /** For `type: "boolean"` — string stored when checked (default "true"). */
+  checkedValue?: string;
+  /** For `type: "boolean"` — string stored when unchecked (default ""). */
+  uncheckedValue?: string;
 }
 
 export interface FieldConfig {

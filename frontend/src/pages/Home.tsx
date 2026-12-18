@@ -201,7 +201,7 @@ export function Home() {
             <h2 id="research-title" className="font-serif text-4xl md:text-5xl font-medium text-[var(--text-primary)] tracking-tight mb-4">
               Interdisciplinary Research at the Smart Lab
             </h2>
-            <p className="text-[var(--text-secondary)] text-lg leading-relaxed">
+            <p className="text-[var(--text-secondary)] text-lg leading-relaxed text-justify">
               Our seven research areas converge to solve complex challenges in microfluidics, microactuation, energy harvesting, computer vision, machine learning, and hands-on innovation.
             </p>
           </motion.div>
@@ -328,7 +328,7 @@ export function Home() {
                 Professor, Department of Electrical and Electronic Engineering<br />
                 Director, Smart Lab
               </p>
-              <p className="text-[var(--text-secondary)] leading-relaxed">
+              <p className="text-[var(--text-secondary)] leading-relaxed text-justify">
                 Dr. Md. Jalal Uddin leads Smart Lab with a vision to advance intelligent systems through interdisciplinary research. 
                 His work spans power electronics, embedded systems, control, and renewable energy, with 45+ publications 
                 and 2 patents.
@@ -461,7 +461,7 @@ export function Home() {
             <h2 id="collaborators-title" className="font-serif text-4xl md:text-5xl font-medium text-[var(--text-primary)] tracking-tight mb-4">
               Institutional Affiliations & Partners
             </h2>
-            <p className="text-[var(--text-secondary)] text-lg leading-relaxed max-w-2xl mx-auto">
+            <p className="text-[var(--text-secondary)] text-lg leading-relaxed max-w-2xl mx-auto text-justify">
               We collaborate with leading universities, research institutes, and industry partners worldwide to advance the frontiers of science and technology.
             </p>
           </motion.div>
@@ -505,7 +505,7 @@ export function Home() {
             <h2 id="cta-title" className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium tracking-tight mb-6">
               Ready to Join the Frontier of Research?
             </h2>
-            <p className="text-[var(--warm-300)] text-lg md:text-xl leading-relaxed mb-10 max-w-2xl mx-auto">
+            <p className="text-[var(--warm-300)] text-lg md:text-xl leading-relaxed mb-10 max-w-2xl mx-auto text-justify">
               We're looking for passionate researchers, engineers, and students to tackle the world's most challenging problems in robotics, AI, embedded systems, and sustainable energy.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

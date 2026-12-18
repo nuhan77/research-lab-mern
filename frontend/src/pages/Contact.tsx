@@ -19,7 +19,7 @@ import {
 } from "react-icons/fa6";
 import { FaXTwitter } from "react-icons/fa6";
 import { useSettings, usePeople } from "@/lib/useContent";
-import { contentApi } from "@/lib/api";
+import { contentApi } from "@/api";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
 

@@ -113,7 +113,8 @@ export async function uploadImageBuffer(
         public_id: publicId,
         resource_type: "image",
         overwrite: false,
-        allowed_formats: ["jpg", "jpeg", "png", "webp", "gif", "avif"],
+        // Every upload is re-encoded to WebP by compressImageToWebp first.
+        allowed_formats: ["webp"],
       },
       (error, result) => {
         if (error || !result) {

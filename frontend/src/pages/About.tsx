@@ -47,8 +47,8 @@ export function About() {
                   Mission & Vision
                 </h2>
                 <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6">
-                  <p className="text-lg leading-relaxed">{about.mission}</p>
-                  <p className="text-lg leading-relaxed">{about.vision}</p>
+                  <p className="text-lg leading-relaxed text-justify">{about.mission}</p>
+                  <p className="text-lg leading-relaxed text-justify">{about.vision}</p>
                 </div>
               </div>
 
@@ -227,7 +227,10 @@ export function About() {
                   <div key={index} className="border-l-2 border-[var(--accent-primary)] pl-6">
                     <dt className="font-medium text-[var(--text-primary)]">{edu.degree}</dt>
                     <dd className="text-[var(--text-secondary)]">{edu.institution}</dd>
-                    <dd className="text-sm text-[var(--text-tertiary)]">{edu.year}</dd>
+                    <dd className="text-sm text-[var(--text-tertiary)]">
+                      {edu.year}
+                      {(edu as { status?: string }).status ? ` (${(edu as { status?: string }).status})` : ""}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -293,7 +296,7 @@ export function About() {
             <h2 id="faculty-title" className="font-serif text-4xl md:text-5xl font-medium text-[var(--text-primary)] tracking-tight mb-4">
               Faculty Members
             </h2>
-            <p className="text-[var(--text-secondary)] text-lg leading-relaxed max-w-2xl mx-auto">
+            <p className="text-[var(--text-secondary)] text-lg leading-relaxed max-w-2xl mx-auto text-justify">
               Our affiliated faculty members bring diverse expertise across electrical engineering, computer science, and applied physics.
             </p>
           </motion.div>
@@ -379,7 +382,7 @@ export function About() {
             <h2 id="affiliations-title" className="font-serif text-4xl md:text-5xl font-medium text-[var(--text-primary)] tracking-tight mb-4">
               Institutional Affiliations & Partners
             </h2>
-            <p className="text-[var(--text-secondary)] text-lg leading-relaxed max-w-2xl mx-auto">
+            <p className="text-[var(--text-secondary)] text-lg leading-relaxed max-w-2xl mx-auto text-justify">
               We collaborate with leading universities, research institutes, and industry partners worldwide.
             </p>
           </motion.div>

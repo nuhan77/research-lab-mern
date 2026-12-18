@@ -1,7 +1,7 @@
 ﻿import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import { Calendar, ChevronRight, Award, BookOpen, Users, Mic, Zap } from "lucide-react";
-import type { NewsItem } from "@/lib/api";
+import type { NewsItem } from "@/api";
 import { ContentImage } from "@/components/ContentImage";
 
 const categoryIcons = {
@@ -27,7 +27,7 @@ export function NewsCard({ news, delay = 0 }: NewsCardProps) {
     <motion.article
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
+      viewport={{ once: true, margin: "0px" }}
       transition={{ duration: 0.5, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
       className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden hover:border-[var(--accent-primary)]/50 hover:shadow-xl transition-all duration-300 flex flex-col h-full"
     >

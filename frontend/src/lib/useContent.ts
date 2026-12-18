@@ -10,7 +10,7 @@
 import {
   useContent,
   type ContentValue,
-} from "@/context/ContentContext";
+} from "@/contexts/ContentContext";
 
 export { useContent };
 export type { ContentValue };
@@ -24,7 +24,7 @@ import type {
   SiteSettings,
   AboutContent,
   HomeContent,
-} from "@/lib/api";
+} from "@/api";
 
 // ── Lists ─────────────────────────────────────────────────
 export function usePeople(): Person[] {

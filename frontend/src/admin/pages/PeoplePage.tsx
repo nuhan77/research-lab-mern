@@ -108,7 +108,7 @@ const fields: FieldConfig[] = [
       { key: "degree", label: "Degree", placeholder: "e.g. Ph.D. in Electrical and Electronic Engineering", required: true, width: "full" },
       { key: "institution", label: "Institution", placeholder: "e.g. Bangladesh University of Engineering and Technology", required: true, width: "full" },
       { key: "year", label: "Year", placeholder: "e.g. 2024", type: "number", required: true },
-      { key: "status", label: "Status (optional)", placeholder: "e.g. Expected" },
+      { key: "status", label: "Expected", type: "boolean", checkedValue: "Expected" },
     ],
   },
   {

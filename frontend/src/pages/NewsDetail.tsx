@@ -1,6 +1,6 @@
 ﻿import { useParams, Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { ChevronLeft, ChevronRight, Calendar, Users, Zap, BookOpen, Award, Mic } from "lucide-react";
+import { ChevronRight, Calendar, Users, Zap, BookOpen, Award, Mic } from "lucide-react";
 import { useNewsItem, useNews, usePeople, useProjects, usePublications, useResearchAreas } from "@/lib/useContent";
 import { NewsCard } from "@/components/NewsCard";
 import { ContentImage } from "@/components/ContentImage";
@@ -24,7 +24,7 @@ function NewsContent({ content }: { content: string }) {
   if (!value) return null;
 
   if (looksLikeHtml(value)) {
-    return <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6" dangerouslySetInnerHTML={{ __html: value }} />;
+    return <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6 text-justify" dangerouslySetInnerHTML={{ __html: value }} />;
   }
 
   // Plain text from MongoDB/admin: preserve paragraphs/line breaks.
@@ -33,12 +33,12 @@ function NewsContent({ content }: { content: string }) {
     <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6">
       {paragraphs.length > 0 ? (
         paragraphs.map((para, i) => (
-          <p key={i} className="text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">
+          <p key={i} className="text-[var(--text-secondary)] leading-relaxed whitespace-pre-line text-justify">
             {para}
           </p>
         ))
       ) : (
-        <p className="text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">{value}</p>
+        <p className="text-[var(--text-secondary)] leading-relaxed whitespace-pre-line text-justify">{value}</p>
       )}
     </div>
   );
@@ -70,7 +70,7 @@ export function NewsDetail() {
   return (
     <>
       {/* Article Content */}
-      <section className="py-16 lg:py-24" aria-labelledby="page-title">
+      <section className="pb-16 lg:pb-24  pt-8 lg:pt-12" aria-labelledby="page-title">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -79,13 +79,6 @@ export function NewsDetail() {
             className="grid lg:grid-cols-3 gap-12"
           >
             <div className="lg:col-span-2 space-y-8">
-              <Link
-                to="/news-and-events"
-                className="inline-flex items-center gap-2 text-sm text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" /> Back to News
-              </Link>
-
               {/* Featured Image */}
               <div className="aspect-video bg-[var(--bg-tertiary)] rounded-2xl relative overflow-hidden border border-[var(--border-primary)]">
                 <ContentImage

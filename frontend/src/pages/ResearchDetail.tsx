@@ -9,9 +9,11 @@ import {
   ChevronRight,
   Zap,
   Radio,
+  ImageOff,
 } from "lucide-react";
 import { ResearchIcon, type ResearchIconName } from "@/assets/svg/research-icons";
 import { useResearchArea, useProjects, usePublications, usePeople } from "@/lib/useContent";
+import { ContentImage } from "@/components/ContentImage";
 import { PersonCard } from "@/components/PersonCard";
 import { PublicationCard } from "@/components/PublicationCard";
 
@@ -132,11 +134,11 @@ export function ResearchDetail() {
                   }}
                   className="rounded-2xl overflow-hidden border border-[var(--border-primary)] bg-[var(--bg-tertiary)] aspect-video"
                 >
-                  <img
+                  <ContentImage
                     src={src}
                     alt={`${area.name} — image ${index + 1}`}
-                    loading="lazy"
-                    className="w-full h-full object-cover"
+                    imgClassName="h-full w-full object-cover"
+                    fallback={<ImageOff className="w-10 h-10 text-[var(--accent-primary)]/40" aria-hidden="true" />}
                   />
                 </motion.figure>
               ))}
@@ -168,7 +170,7 @@ export function ResearchDetail() {
                 </h2>
 
                 <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6">
-                  <p className="text-lg leading-relaxed">
+                  <p className="text-lg leading-relaxed text-justify">
                     {area.description}
                   </p>
                 </div>

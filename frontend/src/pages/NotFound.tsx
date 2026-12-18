@@ -1,26 +1,17 @@
 import { motion } from "motion/react";
-import {Link} from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Home, Search, BookOpen, Zap, Users, FlaskConical } from "lucide-react";
-import main_logo from "../../src/assets/logo/lab-logo.png"
 
 
 export function NotFound() {
   return (
-    <section className="min-h-[70vh] flex items-center justify-center px-4">
+    <section className="min-h-[70vh] flex flex-col items-center justify-center px-4 py-16">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
         className="text-center max-w-md mx-auto"
       >
-                    <Link to="/" className="inline-flex items-center" aria-label="Smart Lab - Home">
-                          <img
-              src={main_logo}
-              className="max-w-24"
-              alt="Smart Lab Logo"
-            />
-            </Link>
-        
         <motion.div
           initial={{ scale: 0.8 }}
           animate={{ scale: 1 }}
@@ -108,9 +99,9 @@ export function NotFound() {
           className="mt-12 p-6 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl"
         >
           <p className="text-[var(--text-secondary)] mb-4">Or search for what you need:</p>
-          <form action="/search" className="flex gap-2 max-w-md mx-auto">
+          <form action="/search" className="relative flex gap-2 max-w-md mx-auto">
             <label htmlFor="notfound-search" className="sr-only">Search Smart Lab</label>
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)]" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)] pointer-events-none" />
             <input
               id="notfound-search"
               type="search"

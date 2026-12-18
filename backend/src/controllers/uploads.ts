@@ -9,6 +9,7 @@ import {
   looksLikeAllowedImage,
   uploadImageBuffer,
 } from "../config/cloudinary";
+import { compressImageToWebp } from "../utils/compressImage";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -80,8 +81,17 @@ export const uploadImage = asyncHandler(async (req: Request, res: Response) => {
     );
   }
 
+  // Downscale + re-encode to WebP before the bytes leave the server.
+  // Outside the try below so a 400 (corrupt image) is not remapped to 502.
+  const compressed = await compressImageToWebp(file.buffer);
+  if (compressed.bytes < file.buffer.length) {
+    console.log(
+      `[uploads] ${scopeRaw}: ${(file.buffer.length / 1024).toFixed(0)} KB → ${(compressed.bytes / 1024).toFixed(0)} KB webp (${compressed.width}×${compressed.height})`
+    );
+  }
+
   try {
-    const result = await uploadImageBuffer(file.buffer, scopeRaw);
+    const result = await uploadImageBuffer(compressed.buffer, scopeRaw);
     res.status(201).json({
       url: result.secure_url,
       publicId: result.public_id,

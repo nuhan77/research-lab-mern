@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { ResearchIcon, type ResearchIconName } from "@/assets/svg/research-icons";
-import type { ResearchArea } from "@/lib/api";
+import type { ResearchArea } from "@/api";
 
 interface ResearchAreaCardProps {
   area: ResearchArea;
@@ -16,7 +16,7 @@ export function ResearchAreaCard({ area, delay = 0 }: ResearchAreaCardProps) {
     <motion.article
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
+      viewport={{ once: true, margin: "0px" }}
       transition={{
         duration: 0.5,
         delay,

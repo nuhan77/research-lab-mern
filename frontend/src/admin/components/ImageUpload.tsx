@@ -14,7 +14,7 @@ const ACCEPTED_TYPES = [
 ];
 const ACCEPT_ATTR = ACCEPTED_TYPES.join(",");
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-const HELPER_TEXT = "JPG, PNG, WEBP, GIF or AVIF · max 8 MB";
+const HELPER_TEXT = "JPG, PNG, WEBP, GIF or AVIF · max 8 MB · converted to WebP";
 
 function validateFile(file: File): string | null {
   if (!ACCEPTED_TYPES.includes(file.type.toLowerCase())) {
@@ -270,17 +270,25 @@ export function ImageListUpload({
     const files = Array.from(fileList);
     if (files.length === 0) return;
 
+    // Skip invalid files instead of aborting the whole batch.
     const validFiles: File[] = [];
+    const skipped: string[] = [];
     for (const file of files) {
       const validation = validateFile(file);
-      if (validation) {
-        setLocalError(validation);
-        return;
-      }
-      validFiles.push(file);
+      if (validation) skipped.push(`${file.name} — ${validation}`);
+      else validFiles.push(file);
     }
 
-    setLocalError(null);
+    if (validFiles.length === 0) {
+      setLocalError(skipped.join("\n"));
+      return;
+    }
+
+    setLocalError(
+      skipped.length > 0
+        ? `Skipped ${skipped.length} file(s):\n${skipped.join("\n")}`
+        : null
+    );
     setUploading(true);
     busy.start();
     setUploadingNames(validFiles.map((f) => f.name));
@@ -431,7 +439,7 @@ export function ImageListUpload({
       </div>
 
       {shownError ? (
-        <p className="text-xs text-red-500" role="alert">
+        <p className="whitespace-pre-line text-xs text-red-500" role="alert">
           {shownError}
         </p>
       ) : (

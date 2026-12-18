@@ -1,7 +1,7 @@
 ﻿import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, BookOpen } from "lucide-react";
-import type { Publication } from "@/lib/api";
+import type { Publication } from "@/api";
 import { useResearchArea } from "@/lib/useContent";
 
 interface PublicationCardProps {

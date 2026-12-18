@@ -155,7 +155,7 @@ export function FacilityDetail() {
                   Overview
                 </h2>
 
-                <div className="prose prose-[var(--text-secondary)] max-w-none">
+                <div className="prose prose-[var(--text-secondary)] max-w-none text-justify">
                   <div
                     dangerouslySetInnerHTML={{
                       __html: facility.description,

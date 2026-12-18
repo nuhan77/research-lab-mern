@@ -1,8 +1,6 @@
-import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "motion/react";
 import {
-  ChevronLeft,
   Mail,
   Phone,
   MapPin,
@@ -15,7 +13,8 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { FaGithub, FaLinkedin, FaFacebook, FaInstagram, FaYoutube, FaWhatsapp, FaTelegram } from "react-icons/fa6";
-import { usePerson, usePeople, usePublications, useProjects } from "@/lib/useContent";
+import { usePerson, usePublications, useProjects } from "@/lib/useContent";
+import { ContentImage } from "@/components/ContentImage";
 import { PublicationCard } from "@/components/PublicationCard";
 import { ProjectCard } from "@/components/ProjectCard";
 import { gmailComposeUrl } from "@/lib/links";
@@ -23,18 +22,10 @@ import { gmailComposeUrl } from "@/lib/links";
 export function PersonDetail() {
   const { personId } = useParams<{ personId: string }>();
   const person = usePerson(personId);
-  const people = usePeople();
   const publications = usePublications();
   const projects = useProjects();
-  const [imageFailed, setImageFailed] = useState(false);
-
-  useEffect(() => {
-    setImageFailed(false);
-  }, [person?.image]);
 
   if (!person) return null;
-
-  const showImage = Boolean(person.image) && !imageFailed;
 
   const personPublications = publications.filter((p) =>
     p.authors.some((author) => author.includes(person.name.split(/\s+/).pop() || person.name))
@@ -44,52 +35,145 @@ export function PersonDetail() {
   return (
     <>
       {/* Page Header */}
-      <section className="py-16 lg:py-24 bg-[var(--bg-secondary)] border-b border-[var(--border-primary)]" aria-labelledby="page-title">
-        <div className="mx-auto max-w-[1400px] px-4 md:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-          >
-            <Link to="/people" className="inline-flex items-center gap-2 text-sm text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] transition-colors mb-6">
-              <ChevronLeft className="w-4 h-4" /> Back to People
-            </Link>
-            <div className="flex items-start gap-6">
-              <div className="relative shrink-0">
-                <div className="relative w-32 h-32 rounded-2xl overflow-hidden bg-[var(--bg-tertiary)]">
-                  {showImage ? (
-                    <img
-                      src={person.image}
-                      alt={person.name}
-                      className="h-full w-full object-cover"
-                      onError={() => setImageFailed(true)}
-                    />
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-24 h-24 rounded-full bg-[var(--accent-primary)]/10 flex items-center justify-center">
-                        <Users className="w-10 h-10 text-[var(--accent-primary)]" />
-                      </div>
-                    </div>
-                  )}
-                </div>
-                {person.category === "Principal Investigator" && (
-                  <div className="absolute -bottom-3 -right-3 bg-[var(--accent-primary)] text-white text-xs font-medium px-2 py-1 rounded-full">PI</div>
-                )}
+
+{/* Page Header - Modern Person Profile Hero */}
+<section
+  className="relative overflow-hidden bg-[var(--bg-secondary)] border-b border-[var(--border-primary)]"
+  aria-labelledby="page-title"
+>
+  {/* Subtle background decoration */}
+  <div
+    aria-hidden="true"
+    className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full bg-[var(--accent-primary)]/[0.04] blur-3xl pointer-events-none"
+  />
+
+  <div className="relative mx-auto max-w-[1400px] px-4 md:px-8 py-16 lg:py-24">
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: 0.7,
+        ease: [0.25, 0.46, 0.45, 0.94],
+      }}
+      className="grid lg:grid-cols-[380px_1fr] gap-10 lg:gap-16 items-center"
+    >
+      {/* Large Profile Image */}
+      <div className="relative mx-auto lg:mx-0 w-full max-w-[380px]">
+        {/* Decorative background frame */}
+        <div
+          aria-hidden="true"
+          className="absolute -inset-3 rounded-[2rem] border border-[var(--accent-primary)]/20 rotate-3"
+        />
+
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] bg-[var(--bg-tertiary)] shadow-2xl">
+          <ContentImage
+            src={person.image}
+            alt={person.name}
+            imgClassName="h-full w-full object-cover"
+            fallback={
+              <div className="h-full w-full flex items-center justify-center">
+                <Users className="w-20 h-20 text-[var(--accent-primary)]/40" />
               </div>
-              <div>
-                <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider mb-2">{person.category}</p>
-                <h1 id="page-title" className="font-serif text-4xl md:text-5xl font-medium text-[var(--text-primary)] tracking-tight">{person.name}</h1>
-                <p className="text-lg text-[var(--accent-primary)] font-medium mt-2">{person.position}</p>
-                <div className="flex flex-wrap gap-4 mt-4 text-sm text-[var(--text-tertiary)]">
-                  {person.email && <span className="flex items-center gap-1"><Mail className="w-4 h-4" />{person.email}</span>}
-                  {person.phone && <span className="flex items-center gap-1"><Phone className="w-4 h-4" />{person.phone}</span>}
-                  {person.office && <span className="flex items-center gap-1"><MapPin className="w-4 h-4" />{person.office}</span>}
-                </div>
-              </div>
-            </div>
-          </motion.div>
+            }
+          />
+
+          {/* Bottom image gradient */}
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/50 to-transparent pointer-events-none" />
         </div>
-      </section>
+
+        {/* Principal Investigator Badge */}
+        {person.category === "Principal Investigator" && (
+          <div className="absolute -bottom-4 -right-3 flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] text-white px-5 py-3 shadow-lg">
+            <Award className="w-4 h-4" />
+            <span className="text-sm font-semibold tracking-wide">
+              Principal Investigator
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Profile Information */}
+      <div className="min-w-0 text-center lg:text-left">
+        {/* Category */}
+        <div className="flex justify-center lg:justify-start mb-5">
+          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--accent-primary)]/25 bg-[var(--accent-primary)]/[0.07] text-[var(--accent-primary)] text-xs font-semibold uppercase tracking-[0.15em]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]" />
+            {person.category}
+          </span>
+        </div>
+
+        {/* Name */}
+        <h1
+          id="page-title"
+          className="font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-medium text-[var(--text-primary)] tracking-tight leading-[1.08] break-words"
+        >
+          {person.name}
+        </h1>
+
+        {/* Position */}
+        <p className="mt-5 text-lg md:text-xl text-[var(--accent-primary)] font-medium">
+          {person.position}
+        </p>
+
+        {/* Research Stats */}
+        <div className="mt-8 flex items-center justify-center lg:justify-start gap-6 sm:gap-8" aria-label={`${person.name} research counts`}>
+          <div className="text-center lg:text-left">
+            <p className="font-serif text-3xl md:text-4xl font-medium text-[var(--accent-primary)] leading-none">
+              {personProjects.length}
+            </p>
+            <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
+              {personProjects.length === 1 ? "Project" : "Projects"}
+            </p>
+          </div>
+          <div className="w-px h-12 bg-[var(--border-primary)]" aria-hidden="true" />
+          <div className="text-center lg:text-left">
+            <p className="font-serif text-3xl md:text-4xl font-medium text-[var(--accent-primary)] leading-none">
+              {personPublications.length}
+            </p>
+            <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
+              {personPublications.length === 1 ? "Publication" : "Publications"}
+            </p>
+          </div>
+        </div>
+
+        {/* Contact Information */}
+        <div className="mt-8 flex flex-wrap justify-center lg:justify-start gap-x-7 gap-y-4 text-sm text-[var(--text-tertiary)]">
+          {person.email && (
+            <a
+              href={gmailComposeUrl(person.email)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 hover:text-[var(--accent-primary)] transition-colors"
+            >
+              <Mail className="w-4 h-4 text-[var(--accent-primary)]" />
+              {person.email}
+            </a>
+          )}
+
+          {person.phone && (
+            <span className="inline-flex items-center gap-2">
+              <Phone className="w-4 h-4 text-[var(--accent-primary)]" />
+              {person.phone}
+            </span>
+          )}
+
+          {person.office && (
+            <span className="inline-flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-[var(--accent-primary)]" />
+              {person.office}
+            </span>
+          )}
+        </div>
+
+        {/* Profile accent line */}
+        <div className="mt-10 flex justify-center lg:justify-start">
+          <div className="h-1 w-20 rounded-full bg-[var(--accent-primary)]" />
+        </div>
+      </div>
+    </motion.div>
+  </div>
+</section>
+
 
       {/* Main Content */}
       <section className="py-20 lg:py-28" aria-labelledby="bio-title">
@@ -107,7 +191,7 @@ export function PersonDetail() {
                   Biography
                 </h2>
                 <div className="prose prose-[var(--text-secondary)] max-w-none space-y-6">
-                  <p>{person.biography}</p>
+                  <p className="text-justify text-lg">{person.biography}</p>
                 </div>
               </div>
 
@@ -271,25 +355,6 @@ export function PersonDetail() {
                 </div>
               </div>
 
-
-
-              {/* Supervised Students */}
-              {person.supervisedStudents && person.supervisedStudents.length > 0 && (
-                <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl p-6">
-                  <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] mb-4">Supervised Students</h3>
-                  <div className="space-y-3">
-                    {person.supervisedStudents.map(studentId => {
-                      const student = people.find(p => p.id === studentId);
-                      return student ? (
-                        <Link key={student.id} to={`/people/${student.id}`} className="block p-3 bg-[var(--bg-secondary)] rounded-xl hover:bg-[var(--bg-tertiary)] transition-colors group">
-                          <p className="font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">{student.name}</p>
-                          <p className="text-xs text-[var(--text-tertiary)]">{student.position}</p>
-                        </Link>
-                      ) : null;
-                    })}
-                  </div>
-                </div>
-              )}
             </aside>
           </motion.div>
         </div>

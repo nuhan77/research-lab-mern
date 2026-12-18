@@ -1,6 +1,6 @@
 "use client";
 
-import type { AboutContent, HomeContent, SiteSettings } from "@/lib/api";
+import type { AboutContent, HomeContent, SiteSettings } from "@/api";
 import { adminRequest, request } from "./client";
 
 export interface AdminUser {

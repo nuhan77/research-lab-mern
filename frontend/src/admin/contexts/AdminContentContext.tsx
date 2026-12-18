@@ -25,7 +25,7 @@ import {
   type ContactMessageItem,
   type DashboardData,
 } from "../api/adminApi";
-import type { AboutContent, HomeContent, SiteSettings } from "@/lib/api";
+import type { AboutContent, HomeContent, SiteSettings } from "@/api";
 import type { RefOption } from "../utils/fields";
 
 export type ResourceKey =

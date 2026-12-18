@@ -199,7 +199,7 @@ export function Join() {
                         <h3 className="font-serif text-2xl font-medium text-[var(--text-primary)]">{pos.title}</h3>
                         <span className="px-3 py-1 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 rounded-full text-sm font-medium">Open</span>
                       </div>
-                      <p className="text-[var(--text-secondary)] leading-relaxed mb-6">{pos.description}</p>
+                      <p className="text-[var(--text-secondary)] leading-relaxed mb-6 text-justify">{pos.description}</p>
                       
                       <div className="grid md:grid-cols-3 gap-6 mb-6">
                         <div>
@@ -304,7 +304,7 @@ export function Join() {
               <h2 id="expectations-title" className="font-serif text-3xl md:text-4xl font-medium text-[var(--text-primary)] tracking-tight mb-6">
                 Research Expectations
               </h2>
-              <p className="text-[var(--text-secondary)] leading-relaxed mb-8">
+              <p className="text-[var(--text-secondary)] leading-relaxed mb-8 text-justify">
                 Joining Smart Lab means becoming part of a research community committed to excellence, 
                 collaboration, and real-world impact. Here's what we expect from our members:
               </p>

@@ -21,7 +21,7 @@ import { FacilityDetail } from "@/pages/FacilityDetail";
 import { Contact } from "@/pages/Contact";
 import { Join } from "@/pages/Join";
 import { NotFound } from "@/pages/NotFound";
-import { ContentProvider } from "@/context/ContentContext";
+import { ContentProvider } from "@/contexts/ContentContext";
 import { AdminAuthProvider } from "@/admin/contexts/AdminAuthContext";
 import { RequireAdmin } from "@/admin/components/RequireAdmin";
 import { AdminContentProvider } from "@/admin/contexts/AdminContentContext";

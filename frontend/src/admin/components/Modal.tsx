@@ -274,7 +274,7 @@ function ObjectListInput({
 
   const addItem = () => {
     const empty: Record<string, any> = {};
-    for (const sf of subFields) empty[sf.key] = "";
+    for (const sf of subFields) empty[sf.key] = sf.type === "boolean" ? sf.uncheckedValue ?? "" : "";
     onChange([...items, empty]);
   };
 
@@ -328,6 +328,25 @@ function ObjectListInput({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {subFields.map((sf) => {
+                  if (sf.type === "boolean") {
+                    const checked = item?.[sf.key] === (sf.checkedValue ?? "true");
+                    return (
+                      <label
+                        key={sf.key}
+                        className="sm:col-span-2 flex items-center gap-2.5 cursor-pointer select-none rounded-lg border border-[var(--border-primary)] px-3 py-2.5 hover:bg-[var(--bg-tertiary)] transition-colors"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) =>
+                            updateItem(index, sf.key, e.target.checked ? sf.checkedValue ?? "true" : sf.uncheckedValue ?? "")
+                          }
+                          className="w-4 h-4 accent-[var(--accent-primary)]"
+                        />
+                        <span className="text-sm text-[var(--text-primary)]">{sf.label}</span>
+                      </label>
+                    );
+                  }
                   const val = item?.[sf.key] ?? "";
                   const isFull = sf.width === "full";
                   return (
