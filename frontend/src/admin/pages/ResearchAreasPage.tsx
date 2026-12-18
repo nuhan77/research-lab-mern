@@ -18,13 +18,11 @@ const fields: FieldConfig[] = [
   { key: "ordering", label: "Order", kind: "number", required: true },
   { key: "name", label: "Name", kind: "text", required: true },
   { key: "shortDescription", label: "Short Description", kind: "textarea", rows: 4, required: true },
-  { key: "images", label: "Images", kind: "imageList", uploadScope: "area-gallery" },
   { key: "description", label: "Description", kind: "textarea", rows: 8, expandable: true, required: true },
   { key: "researchObjectives", label: "Research Objectives", kind: "tagInput", required: true, minItems: 1 },
   { key: "problemsAddressed", label: "Problems Addressed", kind: "tagInput", required: true, minItems: 1 },
   { key: "relatedPublications", label: "Related Publications", kind: "searchableRefList", refModel: "publications" },
   { key: "relatedProjects", label: "Related Projects", kind: "searchableRefList", refModel: "projects" },
-  { key: "teamMembers", label: "Team Members", kind: "searchableRefList", refModel: "people", required: true, minItems: 1 },
   { key: "featured", label: "Featured", kind: "boolean" },
 ];
 

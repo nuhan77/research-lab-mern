@@ -8,6 +8,9 @@ import { errorHandler, notFoundHandler } from "./middleware/error";
 export const app = express();
 
 app.disable("x-powered-by");
+// Behind a hosting proxy (Render, Railway, Heroku, Nginx…) trust the first
+// hop so rate limiting keys on the real client IP instead of the proxy's.
+if (env.nodeEnv === "production") app.set("trust proxy", 1);
 app.use(
   helmet({
     // The API only serves JSON; no inline scripts / assets are injected.

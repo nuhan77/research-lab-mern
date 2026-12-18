@@ -33,8 +33,9 @@ Useful scripts:
 | --- | --- |
 | `npm run dev` | Run the API with hot reload (port 5174) |
 | `npm run typecheck` | `tsc --noEmit` — verify the build |
-| `npm run build` | Compile to `dist/` |
-| `npm start` | Run the compiled server |
+| `npm run clean` | Delete `dist/` |
+| `npm run build` | Clean + compile to `dist/` |
+| `npm start` | Run the compiled server (`dist/src/server.js`) |
 | `npm run seed` | Import the frontend's static content into Mongo (idempotent) |
 | `npm run create-admin` | Create an admin account on demand |
 
@@ -215,6 +216,45 @@ All content collections share `slug` (unique, immutable), `ordering` and
 `isPublished`. Ref integrity is maintained by `services/refs.ts`
 (`map*Refs` on write, `cleanupOn*Delete` on delete).
 
+## 7b. Deploying the backend
+
+Requires **Node.js 20+**. `sharp` ships prebuilt binaries for Linux/macOS/Windows
+(the lockfile includes them), so no system image libraries are needed.
+
+```bash
+npm ci
+npm run build      # clean + tsc → dist/
+NODE_ENV=production npm start   # node dist/src/server.js
+```
+
+**Production environment variables** (set in the hosting dashboard, never commit `.env`):
+
+| Variable | Value |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `MONGODB_URI` | MongoDB Atlas connection string |
+| `JWT_SECRET` | Long random string |
+| `CORS_ORIGINS` | Comma-separated deployed frontend origin(s), e.g. `https://your-site.vercel.app` |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Required for admin image uploads |
+| `CLOUDINARY_PROJECT_FOLDER` | Optional folder name (default `research-lab`) |
+| `PORT` | Usually injected by the host; otherwise defaults to `5174` |
+
+Deployment notes:
+
+- **Health check:** `GET /api/health` → `{ ok: true, service: "research-lab-api", time }`.
+- **Proxy:** when `NODE_ENV=production`, `trust proxy` is enabled so rate limiting
+  uses the real client IP behind Render/Railway/Nginx-style proxies.
+- **CORS:** production requests are only allowed from `CORS_ORIGINS`.
+- **Admin bootstrap:** `DEFAULT_ADMIN_*` only creates the first admin when none
+  exists. Remove those variables in production after your admin account exists
+  and rotate the password.
+- **Seeding** uses `tsx` (a devDependency). Run `npm run seed` locally against
+  the production `MONGODB_URI` (or with dev dependencies installed) before
+  relying on the database; migrations/ref sync also run automatically on boot.
+- **Uploads:** admin image uploads are converted server-side to WebP
+  (max 1920px, quality 80) before Cloudinary; Cloudinary `allowed_formats`
+  is restricted to `webp`.
+
 ## 8. Test results & known limitations
 
 **Verified (dev, against Atlas):**
@@ -238,6 +278,6 @@ All content collections share `slug` (unique, immutable), `ordering` and
   admin form back to a slug; if a supervisor's name no longer matches any person
   slug, the save reports the unknown ref (400) rather than guessing.
 - The `verify-shapes` script runs under `tsx` only; it is excluded from `tsc` builds.
-- No file-upload pipeline: `image`/`url` fields store URLs/paths, they do not
-  accept multipart uploads.
+- Admin image uploads go through `POST /api/admin/uploads/image` (multer → `sharp`
+  WebP conversion → Cloudinary). Image fields store the returned HTTPS URL.
 - The dev `tsx` server does **not** hot-reload — restart it after backend edits.

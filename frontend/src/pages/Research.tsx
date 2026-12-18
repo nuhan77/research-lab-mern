@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 import {
   ArrowRight, Award, BookOpen, Bot, Cpu, GitBranch, Layers, Radio,
   Users, Zap,
@@ -8,7 +9,7 @@ import { ResearchAreaCard } from "@/components/ResearchAreaCard";
 import WorkspaceIllustration from "@/components/WorkspaceIllustration";
 import { useResearchAreas } from "@/lib/useContent";
 
-const ease = [0.22, 1, 0.36, 1];
+const ease: readonly [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const statistics = [
   { value: "7", label: "Research areas" },
@@ -68,7 +69,7 @@ const highlights = [
   },
 ];
 
-function SectionEyebrow({ children }) {
+function SectionEyebrow({ children }: { children: ReactNode }) {
   return (
     <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
       {children}
