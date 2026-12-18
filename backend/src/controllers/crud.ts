@@ -173,7 +173,16 @@ export function makeCrud(cfg: CrudConfig) {
     const previousImages = collectImageUrls(doc, cfg.imageFields);
     await doc.deleteOne();
     if (cfg.afterDelete) await cfg.afterDelete(slug, snapshot);
-    if (previousImages.length > 0) await cleanupManagedImages(previousImages);
+    if (previousImages.length > 0) {
+      // Best-effort Cloudinary cleanup runs after the response is sent so the
+      // delete isn't held up by external image-hosting calls.
+      void cleanupManagedImages(previousImages).catch((err) =>
+        console.warn(
+          "[cloudinary] background delete cleanup failed:",
+          err instanceof Error ? err.message : err
+        )
+      );
+    }
     res.status(204).end();
   });
 

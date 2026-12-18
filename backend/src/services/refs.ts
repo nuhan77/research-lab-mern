@@ -192,24 +192,51 @@ function toObjectId(value: unknown): Types.ObjectId | null {
  * references. Called after any project or publication mutation.
  */
 export async function syncResearchAreaLinks(): Promise<void> {
-  const areas = await ResearchArea.find().select("_id");
-  for (const area of areas) {
-    const [projects, publications] = await Promise.all([
-      Project.find({ researchArea: area._id }).sort({ ordering: 1 }).select("_id"),
-      Publication.find({ researchArea: area._id }).sort({ ordering: 1 }).select("_id"),
-    ]);
-    await ResearchArea.updateOne(
-      { _id: area._id },
-      {
-        $set: {
-          relatedProjects: projects.map((p) => p._id),
-          projectsCount: projects.length,
-          relatedPublications: publications.map((p) => p._id),
-          publicationsCount: publications.length,
+  const areas = await ResearchArea.find().select("_id").lean();
+  if (areas.length === 0) return;
+  const areaIds = areas.map((a) => a._id);
+
+  // Two grouped aggregations replace the former 2-queries-per-area loop.
+  const [projectGroups, publicationGroups] = await Promise.all([
+    Project.aggregate<{ _id: Types.ObjectId; ids: Types.ObjectId[] }>([
+      { $match: { researchArea: { $in: areaIds } } },
+      { $sort: { ordering: 1 } },
+      { $group: { _id: "$researchArea", ids: { $push: "$_id" } } },
+    ]),
+    Publication.aggregate<{ _id: Types.ObjectId; ids: Types.ObjectId[] }>([
+      { $match: { researchArea: { $in: areaIds } } },
+      { $sort: { ordering: 1 } },
+      { $group: { _id: "$researchArea", ids: { $push: "$_id" } } },
+    ]),
+  ]);
+
+  const projectsByArea = new Map(projectGroups.map((g) => [String(g._id), g.ids]));
+  const publicationsByArea = new Map(
+    publicationGroups.map((g) => [String(g._id), g.ids ?? []])
+  );
+
+  // One bulk write updates every area at once.
+  await ResearchArea.bulkWrite(
+    areas.map((area) => {
+      const key = String(area._id);
+      const relatedProjects = projectsByArea.get(key) ?? [];
+      const relatedPublications = publicationsByArea.get(key) ?? [];
+      return {
+        updateOne: {
+          filter: { _id: area._id },
+          update: {
+            $set: {
+              relatedProjects,
+              projectsCount: relatedProjects.length,
+              relatedPublications,
+              publicationsCount: relatedPublications.length,
+            },
+          },
         },
-      }
-    );
-  }
+      };
+    }),
+    { ordered: false }
+  );
 }
 
 /**
@@ -363,21 +390,20 @@ export async function cleanupOnPersonDelete(
   const id = snapshot?._id ?? (await TeamMember.findOne({ slug }).select("_id"))?._id;
   if (!id) return;
 
-  await TeamMember.updateMany({ supervisor: id }, { $unset: { supervisor: 1 } });
-  await TeamMember.updateMany(
-    { supervisedStudents: id },
-    { $pull: { supervisedStudents: id } }
-  );
-  await Project.updateMany({ supervisor: id }, { $set: { supervisor: null } });
-  await Project.updateMany({ teamMembers: id }, { $pull: { teamMembers: id } });
-  await ResearchArea.updateMany(
-    { teamMembers: id },
-    { $pull: { teamMembers: id } }
-  );
-  await Announcement.updateMany(
-    { relatedPeople: id },
-    { $pull: { relatedPeople: id } }
-  );
+  await Promise.all([
+    TeamMember.updateMany({ supervisor: id }, { $unset: { supervisor: 1 } }),
+    TeamMember.updateMany(
+      { supervisedStudents: id },
+      { $pull: { supervisedStudents: id } }
+    ),
+    Project.updateMany({ supervisor: id }, { $set: { supervisor: null } }),
+    Project.updateMany({ teamMembers: id }, { $pull: { teamMembers: id } }),
+    ResearchArea.updateMany({ teamMembers: id }, { $pull: { teamMembers: id } }),
+    Announcement.updateMany(
+      { relatedPeople: id },
+      { $pull: { relatedPeople: id } }
+    ),
+  ]);
 }
 
 export async function cleanupOnProjectDelete(
@@ -387,21 +413,22 @@ export async function cleanupOnProjectDelete(
   const id = snapshot?._id ?? (await Project.findOne({ slug }).select("_id"))?._id;
 
   if (id) {
-    await Publication.updateMany(
-      { projectId: id },
-      { $unset: { projectId: 1 } }
-    );
-    await Announcement.updateMany(
-      { relatedProjects: id },
-      { $pull: { relatedProjects: id } }
-    );
+    await Promise.all([
+      Publication.updateMany({ projectId: id }, { $unset: { projectId: 1 } }),
+      Announcement.updateMany(
+        { relatedProjects: id },
+        { $pull: { relatedProjects: id } }
+      ),
+    ]);
   }
-  await HomeContent.updateMany(
-    { featuredProjects: slug },
-    { $pull: { featuredProjects: slug } }
-  );
-  // Recompute area links after the project document itself is gone.
-  await syncResearchAreaLinks();
+  await Promise.all([
+    HomeContent.updateMany(
+      { featuredProjects: slug },
+      { $pull: { featuredProjects: slug } }
+    ),
+    // Recompute area links after the project document itself is gone.
+    syncResearchAreaLinks(),
+  ]);
 }
 
 export async function cleanupOnPublicationDelete(
@@ -411,24 +438,28 @@ export async function cleanupOnPublicationDelete(
   const id = snapshot?._id ?? (await Publication.findOne({ slug }).select("_id"))?._id;
 
   if (id) {
-    await Project.updateMany(
-      { publications: id },
-      { $pull: { publications: id } }
-    );
-    await Announcement.updateMany(
-      { relatedPublications: id },
-      { $pull: { relatedPublications: id } }
-    );
-    await Publication.updateMany(
-      { relatedPublications: id },
-      { $pull: { relatedPublications: id } }
-    );
+    await Promise.all([
+      Project.updateMany(
+        { publications: id },
+        { $pull: { publications: id } }
+      ),
+      Announcement.updateMany(
+        { relatedPublications: id },
+        { $pull: { relatedPublications: id } }
+      ),
+      Publication.updateMany(
+        { relatedPublications: id },
+        { $pull: { relatedPublications: id } }
+      ),
+    ]);
   }
-  await HomeContent.updateMany(
-    { featuredPublications: slug },
-    { $pull: { featuredPublications: slug } }
-  );
-  await syncResearchAreaLinks();
+  await Promise.all([
+    HomeContent.updateMany(
+      { featuredPublications: slug },
+      { $pull: { featuredPublications: slug } }
+    ),
+    syncResearchAreaLinks(),
+  ]);
 }
 
 export async function cleanupOnAreaDelete(
@@ -438,18 +469,20 @@ export async function cleanupOnAreaDelete(
   const id = snapshot?._id ?? (await ResearchArea.findOne({ slug }).select("_id"))?._id;
 
   if (id) {
-    await Publication.updateMany(
-      { researchArea: id },
-      { $unset: { researchArea: 1 } }
-    );
-    await Project.updateMany(
-      { researchArea: id },
-      { $unset: { researchArea: 1 } }
-    );
-    await Announcement.updateMany(
-      { relatedResearchAreas: id },
-      { $pull: { relatedResearchAreas: id } }
-    );
+    await Promise.all([
+      Publication.updateMany(
+        { researchArea: id },
+        { $unset: { researchArea: 1 } }
+      ),
+      Project.updateMany(
+        { researchArea: id },
+        { $unset: { researchArea: 1 } }
+      ),
+      Announcement.updateMany(
+        { relatedResearchAreas: id },
+        { $pull: { relatedResearchAreas: id } }
+      ),
+    ]);
   }
   await HomeContent.updateMany(
     { featuredResearchAreas: slug },

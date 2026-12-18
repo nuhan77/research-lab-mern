@@ -126,7 +126,14 @@ export function rowKey(row: AdminRow): string {
   return String(row.slug ?? row.id ?? row._id);
 }
 
-export function AdminContentProvider({ children }: { children: ReactNode }) {
+export function AdminContentProvider({
+  children,
+  enabled = true,
+}: {
+  children: ReactNode;
+  /** When false, the initial load waits (e.g. until auth is resolved). */
+  enabled?: boolean;
+}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -178,8 +185,9 @@ export function AdminContentProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     void loadAll();
-  }, [loadAll]);
+  }, [enabled, loadAll]);
 
   const reload = useCallback(
     async (target: ReloadTarget = "all") => {
@@ -296,9 +304,10 @@ export function AdminContentProvider({ children }: { children: ReactNode }) {
   const deleteResource = useCallback(
     async (resource: ResourceKey, idOrSlug: string) => {
       await adminApi.remove(resource, idOrSlug);
+      // The row is gone on the server — drop it locally right away so the UI
+      // updates instantly, then re-sync ordering + dashboard in the background.
       applyRow(resource, idOrSlug, "delete");
-      await reload(resource);
-      await refreshDashboard();
+      void Promise.allSettled([reload(resource), refreshDashboard()]);
     },
     [applyRow, reload, refreshDashboard]
   );
@@ -363,7 +372,8 @@ export function AdminContentProvider({ children }: { children: ReactNode }) {
   const deleteMessage = useCallback(async (id: string) => {
     await adminApi.messages.remove(id);
     setMessages((prev) => prev.filter((m) => m.id !== id));
-    await refreshDashboard();
+    // Dashboard totals refresh in the background; the inbox updates instantly.
+    void refreshDashboard();
   }, [refreshDashboard]);
 
   // ── Derived helpers ─────────────────────────────────────

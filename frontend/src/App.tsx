@@ -23,9 +23,7 @@ import { Join } from "@/pages/Join";
 import { NotFound } from "@/pages/NotFound";
 import { ContentProvider } from "@/contexts/ContentContext";
 import { AdminAuthProvider } from "@/admin/contexts/AdminAuthContext";
-import { RequireAdmin } from "@/admin/components/RequireAdmin";
-import { AdminContentProvider } from "@/admin/contexts/AdminContentContext";
-import { AdminLayout } from "@/admin/components/AdminLayout";
+import { AdminPanel } from "@/admin/components/AdminGate";
 import { DashboardRoute } from "@/admin/pages/DashboardPage";
 import { PeopleRoute } from "@/admin/pages/PeoplePage";
 import { ProjectsRoute } from "@/admin/pages/ProjectsPage";
@@ -61,11 +59,7 @@ function App() {
             path="/admin"
             element={
               <AdminAuthProvider>
-                <RequireAdmin>
-                  <AdminContentProvider>
-                    <AdminLayout />
-                  </AdminContentProvider>
-                </RequireAdmin>
+                <AdminPanel />
               </AdminAuthProvider>
             }
           >

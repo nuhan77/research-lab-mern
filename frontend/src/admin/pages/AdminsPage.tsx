@@ -12,7 +12,7 @@ import { motion } from "motion/react";
 import { Plus, Trash2, Save } from "lucide-react";
 import { useAdminContent } from "../contexts/AdminContentContext";
 import type { AdminUser } from "../api/adminApi";
-import { Modal, modalInputClass, modalLabelClass, modalFieldWrapperClass } from "../components/Modal";
+import { ConfirmDialog, Modal, modalInputClass, modalLabelClass, modalFieldWrapperClass } from "../components/Modal";
 import { SelectDropdown } from "../components/SelectDropdown";
 import { validateAdminCreateForm, validateAdminEditForm, type ValidationErrors } from "../utils/validation";
 
@@ -42,6 +42,8 @@ export function AdminsPage() {
   const [adminError, setAdminError] = useState<string | null>(null);
   const [createErrors, setCreateErrors] = useState<ValidationErrors>({});
   const [editErrors, setEditErrors] = useState<ValidationErrors>({});
+  const [deletingAdmin, setDeletingAdmin] = useState<AdminUser | null>(null);
+  const [adminDeleteBusy, setAdminDeleteBusy] = useState(false);
 
   const closeCreate = () => {
     setShowCreate(false);
@@ -102,11 +104,17 @@ export function AdminsPage() {
     }
   };
 
-  const removeAdmin = async (a: AdminUser) => {
+  const confirmRemoveAdmin = async () => {
+    if (!deletingAdmin || adminDeleteBusy) return;
+    setAdminError(null);
+    setAdminDeleteBusy(true);
     try {
-      await content.removeAdmin(a.id);
+      await content.removeAdmin(deletingAdmin.id);
+      setDeletingAdmin(null);
     } catch (err: any) {
       setAdminError(err.message || "Delete failed");
+    } finally {
+      setAdminDeleteBusy(false);
     }
   };
 
@@ -240,7 +248,10 @@ export function AdminsPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => removeAdmin(a)}
+                  onClick={() => {
+                    setAdminError(null);
+                    setDeletingAdmin(a);
+                  }}
                   className="p-1.5 rounded-lg text-[var(--text-tertiary)] hover:bg-red-500/10 hover:text-red-500 transition-colors"
                   aria-label={`Delete ${a.name}`}
                 >
@@ -306,6 +317,24 @@ export function AdminsPage() {
           </div>
         </form>
       </section>
+
+      <ConfirmDialog
+        isOpen={!!deletingAdmin}
+        onClose={() => {
+          if (!adminDeleteBusy) setDeletingAdmin(null);
+        }}
+        title="Delete this admin?"
+        message={
+          <p className="text-sm text-[var(--text-secondary)]">
+            {deletingAdmin?.name} ({deletingAdmin?.email}) will lose access to the admin panel. This action cannot be undone.
+          </p>
+        }
+        confirmText="Delete"
+        cancelText="Cancel"
+        onConfirm={confirmRemoveAdmin}
+        loading={adminDeleteBusy}
+        variant="destructive"
+      />
 
       {/* ── Edit admin modal ───────────────────────────── */}
       <Modal

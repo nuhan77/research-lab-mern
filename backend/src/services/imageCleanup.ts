@@ -46,15 +46,41 @@ export function removedImageUrls(previous: string[], current: string[]): string[
   return previous.filter((url) => !keep.has(url));
 }
 
-async function isReferencedElsewhere(url: string, excludeDocId?: unknown): Promise<boolean> {
-  for (const entry of IMAGE_REFERENCES) {
-    const filter: Record<string, unknown> = {
-      $or: entry.fields.map((field) => ({ [field]: url })),
-    };
-    if (excludeDocId) filter._id = { $ne: excludeDocId };
-    if (await entry.model.exists(filter)) return true;
-  }
-  return false;
+/**
+ * Which of `urls` are still referenced by any document? One query per model
+ * for the whole batch instead of one per URL, run in parallel.
+ */
+async function referencedUrls(urls: string[], excludeDocId?: unknown): Promise<Set<string>> {
+  const referenced = new Set<string>();
+  if (urls.length === 0) return referenced;
+
+  await Promise.all(
+    IMAGE_REFERENCES.map(async ({ model, fields }) => {
+      const filter: Record<string, unknown> = {
+        $or: fields.flatMap((field) => urls.map((url) => ({ [field]: url }))),
+      };
+      if (excludeDocId) filter._id = { $ne: excludeDocId };
+
+      const docs: Record<string, any>[] = await model
+        .find(filter)
+        .select(fields.join(" "))
+        .lean();
+
+      for (const doc of docs) {
+        for (const field of fields) {
+          const raw = doc[field];
+          if (typeof raw === "string") referenced.add(raw);
+          else if (Array.isArray(raw)) {
+            for (const item of raw) {
+              if (typeof item === "string") referenced.add(item);
+            }
+          }
+        }
+      }
+    })
+  );
+
+  return referenced;
 }
 
 /**
@@ -67,15 +93,31 @@ export async function cleanupManagedImages(
   excludeDocId?: unknown
 ): Promise<void> {
   const managed = [...new Set(urls.filter((url) => managedPublicIdFromUrl(url)))];
-  for (const url of managed) {
-    try {
-      if (await isReferencedElsewhere(url, excludeDocId)) continue;
-      await destroyManagedImageUrl(url);
-    } catch (err) {
-      console.warn(
-        "[cloudinary] image cleanup skipped:",
-        err instanceof Error ? err.message : err
-      );
-    }
+  if (managed.length === 0) return;
+
+  let referenced: Set<string>;
+  try {
+    referenced = await referencedUrls(managed, excludeDocId);
+  } catch (err) {
+    // Never destroy images if reference verification failed.
+    console.warn(
+      "[cloudinary] image cleanup skipped:",
+      err instanceof Error ? err.message : err
+    );
+    return;
   }
+
+  const toDestroy = managed.filter((url) => !referenced.has(url));
+  await Promise.all(
+    toDestroy.map(async (url) => {
+      try {
+        await destroyManagedImageUrl(url);
+      } catch (err) {
+        console.warn(
+          "[cloudinary] image cleanup skipped:",
+          err instanceof Error ? err.message : err
+        );
+      }
+    })
+  );
 }

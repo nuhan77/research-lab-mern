@@ -78,6 +78,7 @@ export function NewsPage() {
   const [editing, setEditing] = useState<AdminRow | null>(null);
   const [form, setForm] = useState<AdminForm>({});
   const [deleting, setDeleting] = useState<AdminRow | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const filtered = useMemo(() => {
     if (!query.trim()) return allRows;
@@ -120,12 +121,15 @@ export function NewsPage() {
   };
 
   const confirmDelete = async () => {
-    if (!deleting) return;
+    if (!deleting || deleteBusy) return;
+    setDeleteBusy(true);
     try {
       await content.deleteResource(resource, rowKey(deleting));
       setDeleting(null);
     } catch (e: any) {
       alert(e.message || "Delete failed");
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -208,7 +212,9 @@ export function NewsPage() {
 
       <ConfirmDialog
         isOpen={!!deleting}
-        onClose={() => setDeleting(null)}
+        onClose={() => {
+          if (!deleteBusy) setDeleting(null);
+        }}
         title={`Delete this ${singular}?`}
         message={
           <p className="text-sm text-[var(--text-secondary)]">
@@ -218,6 +224,7 @@ export function NewsPage() {
         confirmText="Delete"
         cancelText="Cancel"
         onConfirm={confirmDelete}
+        loading={deleteBusy}
         variant="destructive"
       />
     </div>
