@@ -33,7 +33,8 @@ export type ResourceKey =
   | "projects"
   | "publications"
   | "research-areas"
-  | "news";
+  | "news"
+  | "gallery";
 
 export type ReloadTarget =
   | "all"
@@ -62,6 +63,7 @@ export interface AdminContentValue {
   publications: AdminRow[];
   researchAreas: AdminRow[];
   news: AdminRow[];
+  gallery: AdminRow[];
 
   settings: SettingsDoc | null;
   about: AboutDoc | null;
@@ -142,6 +144,7 @@ export function AdminContentProvider({
   const [publications, setPublications] = useState<AdminRow[]>([]);
   const [researchAreas, setResearchAreas] = useState<AdminRow[]>([]);
   const [news, setNews] = useState<AdminRow[]>([]);
+  const [gallery, setGallery] = useState<AdminRow[]>([]);
 
   const [settings, setSettings] = useState<SettingsDoc | null>(null);
   const [about, setAbout] = useState<AboutDoc | null>(null);
@@ -155,18 +158,20 @@ export function AdminContentProvider({
     setLoading(true);
     setError(null);
     try {
-      const [p, pr, pu, ra, n] = await Promise.all([
+      const [p, pr, pu, ra, n, g] = await Promise.all([
         adminApi.list("people"),
         adminApi.list("projects"),
         adminApi.list("publications"),
         adminApi.list("research-areas"),
         adminApi.list("news"),
+        adminApi.list("gallery"),
       ]);
       setPeople(p);
       setProjects(pr);
       setPublications(pu);
       setResearchAreas(ra);
       setNews(n);
+      setGallery(g);
     } catch (e: any) {
       setError(e.message || "Failed to load");
     }
@@ -211,6 +216,9 @@ export function AdminContentProvider({
             break;
           case "news":
             setNews(await adminApi.list("news"));
+            break;
+          case "gallery":
+            setGallery(await adminApi.list("gallery"));
             break;
           case "settings":
             setSettings((await adminApi.settings.get()) as unknown as SettingsDoc);
@@ -275,6 +283,9 @@ export function AdminContentProvider({
           break;
         case "news":
           setNews(apply);
+          break;
+        case "gallery":
+          setGallery(apply);
           break;
       }
     },
@@ -391,9 +402,11 @@ export function AdminContentProvider({
           return researchAreas;
         case "news":
           return news;
+        case "gallery":
+          return gallery;
       }
     },
-    [people, projects, publications, researchAreas, news]
+    [people, projects, publications, researchAreas, news, gallery]
   );
 
   const refOptions = useMemo<Record<string, RefOption[]>>(
@@ -426,6 +439,7 @@ export function AdminContentProvider({
     publications,
     researchAreas,
     news,
+    gallery,
     settings,
     about,
     home,

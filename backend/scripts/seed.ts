@@ -8,6 +8,7 @@
  *
  * Run from backend/:  npm run seed
  */
+import type { Types } from "mongoose";
 import { connectDB, disconnectDB } from "../src/config/db";
 import { missingRequired } from "../src/config/env";
 
@@ -228,17 +229,28 @@ async function seedAreas() {
 async function seedPublications() {
   const areaDocs = await ResearchArea.find().select("_id slug");
   const areaIdBySlug = new Map(areaDocs.map((d) => [d.slug, d._id]));
+  const personDocs = await TeamMember.find().select("_id slug name");
+  const personIdByName = new Map(personDocs.map((d) => [d.name, d._id]));
   const projectDocs = await Project.find().select("_id slug");
   const projectIdBySlug = new Map(projectDocs.map((d) => [d.slug, d._id]));
 
   for (const [index, pub] of (publications as Any[]).entries()) {
+    // Convert legacy author name strings to TeamMember ObjectId refs.
+    let authorRefs: Types.ObjectId[] = [];
+    if (Array.isArray(pub.authors)) {
+      for (const name of pub.authors) {
+        const oid = personIdByName.get(name);
+        if (oid) authorRefs.push(oid);
+        // If name not found in people, skip (external co-author, not a lab member).
+      }
+    }
     const ok = await insertIfMissing(
       Publication,
       { slug: pub.id },
       {
         slug: pub.id,
         title: pub.title,
-        authors: pub.authors ?? [],
+        authors: authorRefs,
         journal: pub.journal ?? "",
         year: pub.year,
         type: pub.type ?? "Journal Article",

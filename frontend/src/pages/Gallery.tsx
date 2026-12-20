@@ -4,9 +4,11 @@ import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { galleryData, type GalleryItem } from "@/data/gallery";
+import { useGallery } from "@/lib/useContent";
+import type { GalleryItem } from "@/data/gallery";
 
 export function Gallery() {
+  const gallery = useGallery();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const closeLightbox = useCallback(() => setActiveIndex(null), []);
@@ -14,17 +16,17 @@ export function Gallery() {
   const prev = useCallback(
     () =>
       setActiveIndex((i) =>
-        i === null ? null : (i - 1 + galleryData.length) % galleryData.length
+        i === null ? null : (i - 1 + gallery.length) % gallery.length
       ),
-    []
+    [gallery.length]
   );
 
   const next = useCallback(
     () =>
       setActiveIndex((i) =>
-        i === null ? null : (i + 1) % galleryData.length
+        i === null ? null : (i + 1) % gallery.length
       ),
-    []
+    [gallery.length]
   );
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export function Gallery() {
   }, [activeIndex]);
 
   const active: GalleryItem | null =
-    activeIndex === null ? null : galleryData[activeIndex];
+    activeIndex === null ? null : gallery[activeIndex] ?? null;
 
   return (
     <>
@@ -89,8 +91,17 @@ export function Gallery() {
       {/* Gallery Grid */}
       <section className="py-16 lg:py-24" aria-label="All gallery photos">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
+          {gallery.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="py-16 text-center text-[var(--text-tertiary)]"
+            >
+              No photos to show yet.
+            </motion.div>
+          ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-            {galleryData.map((item, index) => (
+            {gallery.map((item, index) => (
               <motion.figure
                 key={item.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -124,6 +135,7 @@ export function Gallery() {
               </motion.figure>
             ))}
           </div>
+          )}
         </div>
       </section>
 
@@ -162,7 +174,7 @@ export function Gallery() {
 
               <div className="mt-3 flex items-center justify-center gap-4 text-white/60 text-xs">
                 <span>
-                  {(activeIndex ?? 0) + 1} / {galleryData.length}
+                  {(activeIndex ?? 0) + 1} / {gallery.length}
                 </span>
               </div>
             </motion.figure>

@@ -3,6 +3,7 @@ import { Project } from "../models/Project";
 import { Publication } from "../models/Publication";
 import { ResearchArea } from "../models/ResearchArea";
 import { Announcement } from "../models/Announcement";
+import { GalleryImage } from "../models/GalleryImage";
 import { ContactMessage } from "../models/ContactMessage";
 import {
   serializeTeamMember,
@@ -10,6 +11,7 @@ import {
   serializePublication,
   serializeResearchArea,
   serializeAnnouncement,
+  serializeGalleryImage,
 } from "../utils/serialize";
 import {
   mapPersonRefs,
@@ -104,7 +106,7 @@ export const publications = makeCrud({
   serialize: serializePublication,
   searchFields: ["title", "journal", "authors", "keywords", "doi"],
   slugSource: (b) => String(b.title ?? "publication"),
-  populate: ["researchArea", "projectId", "relatedPublications"],
+  populate: ["researchArea", "projectId", "relatedPublications", "authors"],
   mapRefs: (b) => mapPublicationRefs(b),
   afterCreate: async () => {
     await syncResearchAreaLinks();
@@ -164,6 +166,19 @@ export const news = makeCrud({
   defaultSort: { ordering: 1 },
   sortableFields: ["title", "date", "category", "ordering"],
   beforeUpdate: orderingBeforeUpdate(Announcement),
+});
+
+// ── Gallery images ────────────────────────────────────────
+export const gallery = makeCrud({
+  model: GalleryImage,
+  serialize: serializeGalleryImage,
+  searchFields: ["caption", "slug"],
+  // Derive a readable slug from the caption; fall back to a plain name.
+  slugSource: (b) => String(b.caption ?? "").trim() || "gallery-photo",
+  imageFields: ["image"],
+  defaultSort: { ordering: 1 },
+  sortableFields: ["caption", "ordering"],
+  beforeUpdate: orderingBeforeUpdate(GalleryImage),
 });
 
 // ── Contact messages (admin inbox) ──────────────────────

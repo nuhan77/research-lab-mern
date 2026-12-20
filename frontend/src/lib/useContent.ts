@@ -25,6 +25,7 @@ import type {
   AboutContent,
   HomeContent,
 } from "@/api";
+import type { GalleryItem } from "@/data/gallery";
 
 // ── Lists ─────────────────────────────────────────────────
 export function usePeople(): Person[] {
@@ -41,6 +42,10 @@ export function usePublications(): Publication[] {
 
 export function useNews(): NewsItem[] {
   return useContent().news;
+}
+
+export function useGallery(): GalleryItem[] {
+  return useContent().gallery;
 }
 
 export function useResearchAreas(): ResearchArea[] {

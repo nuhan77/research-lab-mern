@@ -57,6 +57,7 @@ export interface PublicationRefInput {
   researchArea?: string | null;
   projectId?: string | null;
   relatedPublications?: string[];
+  authors?: string[]; // array of TeamMember slugs
 }
 export interface NewsRefInput {
   relatedProjects?: string[];
@@ -84,6 +85,7 @@ export type PublicationRefMapped = {
   researchArea?: Types.ObjectId | null;
   projectId?: Types.ObjectId | null;
   relatedPublications?: Types.ObjectId[];
+  authors?: Types.ObjectId[];
 };
 export type NewsRefMapped = {
   relatedProjects?: Types.ObjectId[];
@@ -154,6 +156,8 @@ export async function mapPublicationRefs(
       : null;
   if (input.relatedPublications !== undefined)
     ids.relatedPublications = await publicationIds(input.relatedPublications);
+  if (input.authors !== undefined)
+    ids.authors = await teamMemberIds(input.authors);
   return ids;
 }
 
@@ -287,7 +291,7 @@ export async function normalizeLegacyReferences(): Promise<void> {
     ResearchArea.find().select("_id slug"),
     Project.find().select("_id slug"),
     Publication.find().select("_id slug"),
-    TeamMember.find().select("_id slug"),
+    TeamMember.find().select("_id slug name"),
   ]);
 
   const makeRefMap = (docs: { _id: Types.ObjectId; slug: string }[]) => {
@@ -303,6 +307,11 @@ export async function normalizeLegacyReferences(): Promise<void> {
   const projectMap = makeRefMap(projects);
   const publicationMap = makeRefMap(publications);
   const peopleMap = makeRefMap(people);
+  // Legacy publication authors stored full display names; map those too so
+  // migrating old data resolves to the right person instead of dropping them.
+  for (const d of people) {
+    if (d.name) peopleMap.set(d.name, d._id);
+  }
   const projectCollection = Project.collection as any;
   const publicationCollection = Publication.collection as any;
   const announcementCollection = Announcement.collection as any;
@@ -326,12 +335,28 @@ export async function normalizeLegacyReferences(): Promise<void> {
     for (const [field, map] of [
       ["researchArea", areaMap],
       ["projectId", projectMap],
+      ["authors", peopleMap],
     ] as const) {
       const value = doc[field];
       if (typeof value === "string") {
         if (map.has(value)) updates[field] = map.get(value);
         else if (value === "" || !Types.ObjectId.isValid(value)) unsets[field] = 1;
         else if (Types.ObjectId.isValid(value)) updates[field] = new Types.ObjectId(value);
+      } else if (Array.isArray(value)) {
+        // Convert legacy array of name-strings to ObjectId refs
+        const converted: Types.ObjectId[] = [];
+        for (const item of value) {
+          if (typeof item === "string") {
+            const mapped = map.get(item);
+            if (mapped) converted.push(mapped);
+            else if (Types.ObjectId.isValid(item)) converted.push(new Types.ObjectId(item));
+            // else drop unrecognized names (could be external co-authors)
+          } else if (Types.ObjectId.isValid(item)) {
+            converted.push(new Types.ObjectId(item));
+          }
+        }
+        if (converted.length) updates.authors = converted;
+        else unsets.authors = 1;
       }
     }
     if (Object.keys(updates).length || Object.keys(unsets).length) {
@@ -399,6 +424,8 @@ export async function cleanupOnPersonDelete(
     Project.updateMany({ supervisor: id }, { $set: { supervisor: null } }),
     Project.updateMany({ teamMembers: id }, { $pull: { teamMembers: id } }),
     ResearchArea.updateMany({ teamMembers: id }, { $pull: { teamMembers: id } }),
+    // A deleted person must not linger in publication author lists.
+    Publication.updateMany({ authors: id }, { $pull: { authors: id } }),
     Announcement.updateMany(
       { relatedPeople: id },
       { $pull: { relatedPeople: id } }

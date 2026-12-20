@@ -20,7 +20,7 @@ export type PublicationType =
 export interface IPublication {
   slug: string;
   title: string;
-  authors: string[];
+  authors: Types.ObjectId[];
   journal: string;
   year: number;
   type: PublicationType;
@@ -61,7 +61,7 @@ const PublicationSchema = new Schema<IPublication>(
       trim: true,
     },
     title: { type: String, required: true, trim: true },
-    authors: { type: [String], default: [] },
+    authors: { type: [{ type: Schema.Types.ObjectId, ref: "TeamMember" }], default: [] },
     journal: { type: String, default: "" },
     year: { type: Number, required: true },
     type: { type: String, default: "Journal Article" },

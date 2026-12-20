@@ -252,6 +252,26 @@ export function serializeAnnouncement(
   return out;
 }
 
+// ── Gallery images ────────────────────────────────────────
+
+export function serializeGalleryImage(
+  doc: any,
+  mode: SerialMode = "public"
+): Record<string, unknown> {
+  const base = toPlain(doc);
+  const out: Record<string, unknown> = {
+    id: base.slug,
+    src: base.image ?? "",
+    caption: base.caption ?? "",
+  };
+  if (mode === "admin") {
+    // `image` mirrors `src` so the admin form's `image` field hydrates on edit.
+    out.image = base.image ?? "";
+    return withAdminExtras(out, doc, base);
+  }
+  return out;
+}
+
 // ── Single documents (settings / about / home) ───────────
 
 function serializeSettings(doc: any, mode: SerialMode = "public") {

@@ -18,6 +18,7 @@ export interface DashboardData {
   publications: { total: number; published: number };
   researchAreas: { total: number; published: number };
   news: { total: number; published: number };
+  gallery: { total: number; published: number };
   messages: { unread: number };
 }
 
@@ -46,7 +47,8 @@ export type AdminResource =
   | "projects"
   | "publications"
   | "people"
-  | "news";
+  | "news"
+  | "gallery";
 
 export interface AdminRow {
   _id: string;

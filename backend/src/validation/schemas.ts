@@ -298,6 +298,20 @@ export const newsBody = z.object({
   isPublished: bool,
 });
 
+// ── GalleryImage ──────────────────────────────────────────
+export const galleryBody = z.object({
+  slug: slugSchema,
+  image: z
+    .string({ required_error: "Image is required" })
+    .trim()
+    .min(1, "Image is required")
+    .max(2000)
+    .url("must be a valid image URL"),
+  caption: str,
+  ordering: num,
+  isPublished: bool,
+});
+
 // ── Contact message (public POST) ────────────────────────
 export const contactBody = z.object({
   name: z.string().min(2, "Name is required").max(200),

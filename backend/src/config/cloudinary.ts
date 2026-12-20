@@ -9,6 +9,7 @@ export const UPLOAD_SCOPES = {
   "project-thumbnail": "projects/thumbnails",
   "project-gallery": "projects/gallery",
   "area-gallery": "research-areas/gallery",
+  gallery: "gallery",
   home: "home",
   about: "about",
 } as const;

@@ -7,7 +7,8 @@ export type UploadScope =
   | "project-gallery"
   | "area-gallery"
   | "home"
-  | "about";
+  | "about"
+  | "gallery";
 
 export type FieldKind =
   | "text"

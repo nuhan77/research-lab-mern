@@ -30,6 +30,7 @@ import { ProjectsRoute } from "@/admin/pages/ProjectsPage";
 import { PublicationsRoute } from "@/admin/pages/PublicationsPage";
 import { ResearchAreasRoute } from "@/admin/pages/ResearchAreasPage";
 import { NewsRoute } from "@/admin/pages/NewsPage";
+import { GalleryRoute } from "@/admin/pages/GalleryPage";
 import { MessagesRoute } from "@/admin/pages/MessagesPage";
 import { AdminsRoute } from "@/admin/pages/AdminsPage";
 import { AboutRoute } from "@/admin/pages/AboutPage";
@@ -69,6 +70,7 @@ function App() {
             {PublicationsRoute}
             {ResearchAreasRoute}
             {NewsRoute}
+            {GalleryRoute}
             {MessagesRoute}
             {AdminsRoute}
             {AboutRoute}

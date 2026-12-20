@@ -37,6 +37,8 @@ import { people as peopleFallback } from "@/data/people";
 import { projects as projectsFallback } from "@/data/projects";
 import { publications as publicationsFallback } from "@/data/publications";
 import { news as newsFallback } from "@/data/news";
+import { galleryData as galleryFallback } from "@/data/gallery";
+import type { GalleryItem } from "@/data/gallery";
 import researchAreasFallback from "@/data/research-areas.json";
 import { labInfo } from "@/data/lab";
 import {
@@ -130,6 +132,7 @@ interface ContentSnapshot {
   projects: Project[];
   publications: Publication[];
   news: NewsItem[];
+  gallery: GalleryItem[];
   researchAreas: ResearchArea[];
   settings: SiteSettings;
   about: AboutContent;
@@ -148,11 +151,12 @@ let pendingLoad: Promise<ContentSnapshot> | null = null;
 function loadSnapshot(): Promise<ContentSnapshot> {
   if (!pendingLoad) {
     pendingLoad = (async () => {
-      const [p, pr, pub, n, ra, s, a, h] = await Promise.allSettled([
+      const [p, pr, pub, n, g, ra, s, a, h] = await Promise.allSettled([
         contentApi.people(),
         contentApi.projects(),
         contentApi.publications(),
         contentApi.news(),
+        contentApi.gallery(),
         contentApi.researchAreas(),
         contentApi.settings(),
         contentApi.about(),
@@ -171,6 +175,7 @@ function loadSnapshot(): Promise<ContentSnapshot> {
         projects: take(pr, () => projectsFallback),
         publications: take(pub, () => publicationsFallback),
         news: take(n, () => newsFallback),
+        gallery: take<GalleryItem[]>(g, () => galleryFallback),
         researchAreas: take(ra, () => (researchAreasFallback ?? []) as ResearchArea[]),
         settings: take(s, settingsFallback),
         about: take(a, aboutFallback),
@@ -190,6 +195,7 @@ export interface ContentValue {
   projects: Project[];
   publications: Publication[];
   news: NewsItem[];
+  gallery: GalleryItem[];
   researchAreas: ResearchArea[];
   settings: SiteSettings;
   about: AboutContent;
@@ -224,6 +230,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const [projects, setProjects] = useState<Project[]>(projectsFallback);
   const [publications, setPublications] = useState<Publication[]>(publicationsFallback);
   const [news, setNews] = useState<NewsItem[]>(newsFallback);
+  const [gallery, setGallery] = useState<GalleryItem[]>(galleryFallback);
   const [researchAreas, setResearchAreas] = useState<ResearchArea[]>(
     (researchAreasFallback ?? []) as ResearchArea[]
   );
@@ -242,6 +249,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       setProjects(snapshot.projects);
       setPublications(snapshot.publications);
       setNews(snapshot.news);
+      setGallery(snapshot.gallery);
       setResearchAreas(snapshot.researchAreas);
       setSettings(snapshot.settings);
       setAbout(snapshot.about);
@@ -294,6 +302,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       projects,
       publications,
       news,
+      gallery,
       researchAreas,
       settings,
       about,
@@ -324,6 +333,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       projects,
       publications,
       news,
+      gallery,
       researchAreas,
       settings,
       about,

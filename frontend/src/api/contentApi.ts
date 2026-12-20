@@ -10,6 +10,7 @@
 import { request } from "./client";
 import type {
   AboutContent,
+  GalleryImage,
   HomeContent,
   NewsItem,
   Person,
@@ -35,6 +36,7 @@ export const contentApi = {
   publications: () => request<Publication[]>("/publications"),
   people: () => request<Person[]>("/people"),
   news: () => request<NewsItem[]>("/news"),
+  gallery: () => request<GalleryImage[]>("/gallery"),
   submitContact: (payload: ContactPayload) =>
     request<{ ok: boolean; id: string }>("/contact", {
       method: "POST",

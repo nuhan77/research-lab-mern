@@ -2,7 +2,7 @@
 
 import { Route } from "react-router-dom";
 import { motion } from "motion/react";
-import { Users, FolderKanban, BookOpen, Shapes, Newspaper, Mail } from "lucide-react";
+import { Users, FolderKanban, BookOpen, Shapes, Newspaper, Images, Mail } from "lucide-react";
 import { useAdminAuth } from "../contexts/AdminAuthContext";
 import { useAdminContent } from "../contexts/AdminContentContext";
 
@@ -28,6 +28,7 @@ export function DashboardPage() {
           { label: "Publications", value: dashboard?.publications.total ?? 0, icon: BookOpen },
           { label: "Research Areas", value: dashboard?.researchAreas.total ?? 0, icon: Shapes },
           { label: "News", value: dashboard?.news.total ?? 0, icon: Newspaper },
+          { label: "Gallery", value: dashboard?.gallery.total ?? 0, icon: Images },
           { label: "Unread Messages", value: dashboard?.messages.unread ?? 0, icon: Mail },
         ].map((card) => {
           const Icon = card.icon;

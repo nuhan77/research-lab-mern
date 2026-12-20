@@ -12,6 +12,7 @@ import {
   newsBody,
   personBody,
   publicationBody,
+  galleryBody,
   settingsBody,
 } from "../validation/schemas";
 
@@ -35,6 +36,7 @@ import {
   publications,
   areas,
   news,
+  gallery,
   listMessages,
   updateMessage,
   deleteMessage,
@@ -98,6 +100,8 @@ apiRouter.get("/people/:id", people.publicGet);
 apiRouter.get("/news", news.publicList);
 apiRouter.get("/news/:id", news.publicGet);
 
+apiRouter.get("/gallery", gallery.publicList);
+
 // ── Admin (JWT protected) ────────────────────────────────
 const adminRouter = Router();
 adminRouter.use(requireAuth);
@@ -150,6 +154,7 @@ mountAdminCollection("projects", projects);
 mountAdminCollection("publications", publications, publicationBody);
 mountAdminCollection("people", people, personBody);
 mountAdminCollection("news", news, newsBody);
+mountAdminCollection("gallery", gallery, galleryBody);
 
 // Contact inbox
 adminRouter.get("/messages", listMessages);

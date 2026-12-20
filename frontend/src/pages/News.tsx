@@ -4,14 +4,14 @@ import { useState, useMemo } from "react";
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import { X, Search, Zap, ArrowRight } from "lucide-react";
-import { useContent } from "@/lib/useContent";
-import { galleryData } from "@/data/gallery";
+import { useContent, useGallery } from "@/lib/useContent";
 import { NewsCard } from "@/components/NewsCard";
 
 const GALLERY_PREVIEW_COUNT = 6;
 
 export function News() {
   const { news, newsCategories } = useContent();
+  const gallery = useGallery();
   const [selectedCategory, setSelectedCategory] = useState<string>(newsCategories[0]);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -174,7 +174,7 @@ export function News() {
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-            {galleryData.slice(0, GALLERY_PREVIEW_COUNT).map((item, index) => (
+            {gallery.slice(0, GALLERY_PREVIEW_COUNT).map((item, index) => (
               <motion.figure
                 key={item.id}
                 initial={{ opacity: 0, y: 20 }}

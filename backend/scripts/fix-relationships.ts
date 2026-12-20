@@ -5,6 +5,7 @@
  *
  * Run from backend/:  npx tsx scripts/fix-relationships.ts
  */
+import { Types } from "mongoose";
 import { connectDB, disconnectDB } from "../src/config/db";
 import { missingRequired } from "../src/config/env";
 
@@ -53,12 +54,20 @@ async function main() {
 
   // ── 1) Sync publications (full field update) ───────────
   for (const pub of publications as Any[]) {
+    // Convert legacy author name strings to TeamMember ObjectId refs.
+    let authorRefs: Types.ObjectId[] = [];
+    if (Array.isArray(pub.authors)) {
+      for (const name of pub.authors) {
+        const oid = personIdByName.get(name);
+        if (oid) authorRefs.push(oid);
+      }
+    }
     await Publication.updateOne(
       { slug: pub.id },
       {
         $set: {
           title: pub.title ?? "",
-          authors: pub.authors ?? [],
+          authors: authorRefs,
           journal: pub.journal ?? "",
           year: pub.year,
           type: pub.type ?? "Journal Article",

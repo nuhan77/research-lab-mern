@@ -61,3 +61,9 @@ export interface HomeContent {
 }
 
 export type { Person, Project, Publication, NewsItem };
+
+export interface GalleryImage {
+  id: string;
+  src: string;
+  caption: string;
+}

@@ -14,6 +14,7 @@ import {
   Home as HomeIcon,
   LogOut,
   ShieldCheck,
+  Images,
 } from "lucide-react";
 import { useAdminAuth } from "../contexts/AdminAuthContext";
 import { useTheme } from "@/hooks/useTheme";
@@ -25,6 +26,7 @@ const NAV = [
   { to: "/admin/publications", label: "Publications", icon: BookOpen },
   { to: "/admin/research-areas", label: "Research Areas", icon: Shapes },
   { to: "/admin/news", label: "News", icon: Newspaper },
+  { to: "/admin/gallery", label: "Gallery", icon: Images },
   { to: "/admin/messages", label: "Messages", icon: Mail },
   { to: "/admin/admins", label: "Admins", icon: Shield },
   { to: "/admin/about", label: "About", icon: Info },

@@ -4,6 +4,7 @@ import { Project } from "../models/Project";
 import { Publication } from "../models/Publication";
 import { ResearchArea } from "../models/ResearchArea";
 import { Announcement } from "../models/Announcement";
+import { GalleryImage } from "../models/GalleryImage";
 import { ContactMessage } from "../models/ContactMessage";
 import { asyncHandler } from "../utils/errors";
 
@@ -20,6 +21,8 @@ export const dashboard = asyncHandler(async (_req: Request, res: Response) => {
     areasPublished,
     news,
     newsPublished,
+    gallery,
+    galleryPublished,
     unreadMessages,
   ] = await Promise.all([
     TeamMember.countDocuments(),
@@ -32,6 +35,8 @@ export const dashboard = asyncHandler(async (_req: Request, res: Response) => {
     ResearchArea.countDocuments({ isPublished: true }),
     Announcement.countDocuments(),
     Announcement.countDocuments({ isPublished: true }),
+    GalleryImage.countDocuments(),
+    GalleryImage.countDocuments({ isPublished: true }),
     ContactMessage.countDocuments({ isRead: false }),
   ]);
 
@@ -41,6 +46,7 @@ export const dashboard = asyncHandler(async (_req: Request, res: Response) => {
     publications: { total: publications, published: publicationsPublished },
     researchAreas: { total: areas, published: areasPublished },
     news: { total: news, published: newsPublished },
+    gallery: { total: gallery, published: galleryPublished },
     messages: { unread: unreadMessages },
   });
 });
