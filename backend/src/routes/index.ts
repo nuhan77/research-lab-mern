@@ -1,8 +1,17 @@
-import { Router, type NextFunction, type Request, type Response } from "express";
+
+import {
+  Router,
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express";
+
 import rateLimit from "express-rate-limit";
 import type { ZodTypeAny } from "zod";
+
 import { validate } from "../middleware/validate";
 import { requireAuth } from "../middleware/auth";
+
 import {
   aboutBody,
   adminUpdateBody,
@@ -16,9 +25,23 @@ import {
   settingsBody,
 } from "../validation/schemas";
 
-import { createAdminHandler, updateAdmin, deleteAdmin, listAdmins, login, logout, meFull } from "../controllers/auth";
+import {
+  createAdminHandler,
+  updateAdmin,
+  deleteAdmin,
+  listAdmins,
+  login,
+  logout,
+  meFull,
+} from "../controllers/auth";
+
 import { dashboard } from "../controllers/dashboard";
-import { imageUploadMiddleware, uploadImage } from "../controllers/uploads";
+
+import {
+  imageUploadMiddleware,
+  uploadImage,
+} from "../controllers/uploads";
+
 import {
   getSettingsPublic,
   getSettingsAdmin,
@@ -30,6 +53,7 @@ import {
   getHomeAdmin,
   saveHome,
 } from "../controllers/singleDoc";
+
 import {
   people,
   projects,
@@ -37,15 +61,34 @@ import {
   areas,
   news,
   gallery,
+
+  // Shared ordering controllers
+  reorderPeople,
+  reorderProjects,
+  reorderPublications,
+  reorderAreas,
+  reorderNews,
+  reorderGallery,
+
+  // Contact messages
   listMessages,
   updateMessage,
   deleteMessage,
   submitContact,
 } from "../controllers/resources";
 
+
+/* ============================================================
+   MAIN API ROUTER
+   ============================================================ */
+
 export const apiRouter = Router();
 
-// Basic abuse protection for every API route.
+
+/* ============================================================
+   GLOBAL RATE LIMITING
+   ============================================================ */
+
 apiRouter.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -55,6 +98,11 @@ apiRouter.use(
   })
 );
 
+
+/* ============================================================
+   HEALTH CHECK
+   ============================================================ */
+
 apiRouter.get("/health", (_req: Request, res: Response) => {
   res.json({
     ok: true,
@@ -63,69 +111,150 @@ apiRouter.get("/health", (_req: Request, res: Response) => {
   });
 });
 
-// ── Auth ─────────────────────────────────────────────────
+
+/* ============================================================
+   AUTHENTICATION
+   ============================================================ */
+
 apiRouter.post(
   "/auth/login",
-  rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false }),
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+  }),
   login
 );
+
 apiRouter.post("/auth/logout", logout);
 
-// ── Public: contact form ─────────────────────────────────
+
+/* ============================================================
+   PUBLIC CONTACT FORM
+   ============================================================ */
+
 apiRouter.post(
   "/contact",
-  rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: "draft-7", legacyHeaders: false }),
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 8,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+  }),
   validate({ body: contactBody }),
   submitContact
 );
 
-// ── Public: single documents ─────────────────────────────
+
+/* ============================================================
+   PUBLIC SINGLE DOCUMENTS
+   ============================================================ */
+
 apiRouter.get("/settings", getSettingsPublic);
 apiRouter.get("/about", getAboutPublic);
 apiRouter.get("/home", getHomePublic);
 
-// ── Public: collections (published only) ─────────────────
+
+/* ============================================================
+   PUBLIC COLLECTIONS
+   ============================================================ */
+
+// Research Areas
 apiRouter.get("/research-areas", areas.publicList);
 apiRouter.get("/research-areas/:id", areas.publicGet);
 
+// Projects
 apiRouter.get("/projects", projects.publicList);
 apiRouter.get("/projects/:id", projects.publicGet);
 
+// Publications
 apiRouter.get("/publications", publications.publicList);
 apiRouter.get("/publications/:id", publications.publicGet);
 
+// People
 apiRouter.get("/people", people.publicList);
 apiRouter.get("/people/:id", people.publicGet);
 
+// News
 apiRouter.get("/news", news.publicList);
 apiRouter.get("/news/:id", news.publicGet);
 
+// Gallery
 apiRouter.get("/gallery", gallery.publicList);
 
-// ── Admin (JWT protected) ────────────────────────────────
+
+/* ============================================================
+   ADMIN ROUTER
+   ============================================================ */
+
 const adminRouter = Router();
+
+// All routes below this point require authentication.
 adminRouter.use(requireAuth);
+
+
+/* ============================================================
+   ADMIN DASHBOARD
+   ============================================================ */
 
 adminRouter.get("/dashboard", dashboard);
 adminRouter.get("/me", meFull);
 
-// Image uploads (Cloudinary). Authenticated + modestly rate-limited.
+
+/* ============================================================
+   IMAGE UPLOADS
+   ============================================================ */
+
 adminRouter.post(
   "/uploads/image",
-  rateLimit({ windowMs: 15 * 60 * 1000, limit: 120, standardHeaders: "draft-7", legacyHeaders: false }),
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 120,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+  }),
   imageUploadMiddleware,
   uploadImage
 );
 
-// Single documents
-adminRouter.get("/settings", getSettingsAdmin);
-adminRouter.put("/settings", validate({ body: settingsBody }), saveSettings);
-adminRouter.get("/about", getAboutAdmin);
-adminRouter.put("/about", validate({ body: aboutBody }), saveAbout);
-adminRouter.get("/home", getHomeAdmin);
-adminRouter.put("/home", validate({ body: homeBody }), saveHome);
 
-// Collections
+/* ============================================================
+   ADMIN SINGLE DOCUMENTS
+   ============================================================ */
+
+// Settings
+adminRouter.get("/settings", getSettingsAdmin);
+
+adminRouter.put(
+  "/settings",
+  validate({ body: settingsBody }),
+  saveSettings
+);
+
+// About
+adminRouter.get("/about", getAboutAdmin);
+
+adminRouter.put(
+  "/about",
+  validate({ body: aboutBody }),
+  saveAbout
+);
+
+// Home
+adminRouter.get("/home", getHomeAdmin);
+
+adminRouter.put(
+  "/home",
+  validate({ body: homeBody }),
+  saveHome
+);
+
+
+/* ============================================================
+   SHARED ADMIN COLLECTION ROUTES
+   ============================================================ */
+
 interface CrudHandlers {
   publicList: unknown;
   publicGet: unknown;
@@ -137,34 +266,177 @@ interface CrudHandlers {
   adminDelete: unknown;
 }
 
-function mountAdminCollection(path: string, c: CrudHandlers, bodySchema?: ZodTypeAny) {
+type ReorderHandler = unknown;
+
+/**
+ * Mounts standard admin CRUD endpoints and, optionally,
+ * the dedicated reorder endpoint.
+ *
+ * All endpoints inherit requireAuth from adminRouter.
+ */
+function mountAdminCollection(
+  path: string,
+  collection: CrudHandlers,
+  bodySchema?: ZodTypeAny,
+  reorderHandler?: ReorderHandler
+) {
   const validators = bodySchema
-    ? [validate({ body: bodySchema }) as (req: Request, res: Response, next: NextFunction) => void]
+    ? [
+        validate({ body: bodySchema }) as (
+          req: Request,
+          res: Response,
+          next: NextFunction
+        ) => void,
+      ]
     : [];
-  adminRouter.get(`/${path}`, c.adminList as never);
-  adminRouter.post(`/${path}`, ...validators, c.adminCreate as never);
-  adminRouter.get(`/${path}/:id`, c.adminGet as never);
-  adminRouter.put(`/${path}/:id`, ...validators, c.adminUpdate as never);
-  adminRouter.patch(`/${path}/:id/publish`, c.setPublished as never);
-  adminRouter.delete(`/${path}/:id`, c.adminDelete as never);
+
+  // List
+  adminRouter.get(
+    `/${path}`,
+    collection.adminList as never
+  );
+
+  // Create
+  adminRouter.post(
+    `/${path}`,
+    ...validators,
+    collection.adminCreate as never
+  );
+
+  // Get one
+  adminRouter.get(
+    `/${path}/:id`,
+    collection.adminGet as never
+  );
+
+  // Update content
+  adminRouter.put(
+    `/${path}/:id`,
+    ...validators,
+    collection.adminUpdate as never
+  );
+
+  // Reorder (dedicated swap operation)
+  if (reorderHandler) {
+    adminRouter.patch(
+      `/${path}/:id/reorder`,
+      reorderHandler as never
+    );
+  }
+
+  // Publish / draft
+  adminRouter.patch(
+    `/${path}/:id/publish`,
+    collection.setPublished as never
+  );
+
+  // Delete
+  adminRouter.delete(
+    `/${path}/:id`,
+    collection.adminDelete as never
+  );
 }
 
-mountAdminCollection("research-areas", areas);
-mountAdminCollection("projects", projects);
-mountAdminCollection("publications", publications, publicationBody);
-mountAdminCollection("people", people, personBody);
-mountAdminCollection("news", news, newsBody);
-mountAdminCollection("gallery", gallery, galleryBody);
 
-// Contact inbox
+/* ============================================================
+   REGISTER ALL ADMIN COLLECTIONS
+   ============================================================ */
+
+// Research Areas
+mountAdminCollection(
+  "research-areas",
+  areas,
+  undefined,
+  reorderAreas
+);
+
+// Projects
+mountAdminCollection(
+  "projects",
+  projects,
+  undefined,
+  reorderProjects
+);
+
+// Publications
+mountAdminCollection(
+  "publications",
+  publications,
+  publicationBody,
+  reorderPublications
+);
+
+// People
+mountAdminCollection(
+  "people",
+  people,
+  personBody,
+  reorderPeople
+);
+
+// News
+mountAdminCollection(
+  "news",
+  news,
+  newsBody,
+  reorderNews
+);
+
+// Gallery
+mountAdminCollection(
+  "gallery",
+  gallery,
+  galleryBody,
+  reorderGallery
+);
+
+
+/* ============================================================
+   CONTACT MESSAGE MANAGEMENT
+   ============================================================ */
+
 adminRouter.get("/messages", listMessages);
-adminRouter.patch("/messages/:id", updateMessage);
-adminRouter.delete("/messages/:id", deleteMessage);
 
-// Admin management (superadmin actions enforced inside controllers)
-adminRouter.get("/admins", ...(listAdmins as never[]));
-adminRouter.post("/admins", ...createAdminHandler);
-adminRouter.patch("/admins/:id", ...(updateAdmin as never[]));
-adminRouter.delete("/admins/:id", ...(deleteAdmin as never[]));
+adminRouter.patch(
+  "/messages/:id",
+  updateMessage
+);
+
+adminRouter.delete(
+  "/messages/:id",
+  deleteMessage
+);
+
+
+/* ============================================================
+   ADMIN USER MANAGEMENT
+   ============================================================ */
+
+// Superadmin permissions are enforced inside these controllers.
+
+adminRouter.get(
+  "/admins",
+  ...(listAdmins as never[])
+);
+
+adminRouter.post(
+  "/admins",
+  ...createAdminHandler
+);
+
+adminRouter.patch(
+  "/admins/:id",
+  ...(updateAdmin as never[])
+);
+
+adminRouter.delete(
+  "/admins/:id",
+  ...(deleteAdmin as never[])
+);
+
+
+/* ============================================================
+   MOUNT ADMIN ROUTER
+   ============================================================ */
 
 apiRouter.use("/admin", adminRouter);

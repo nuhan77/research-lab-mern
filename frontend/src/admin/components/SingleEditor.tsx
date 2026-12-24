@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { ImageUpload } from "./ImageUpload";
+import { SubmitButton } from "./SubmitButton";
 import type { UploadScope } from "../utils/fields";
 
 export interface FieldDef {
@@ -125,9 +126,13 @@ export function SingleEditor({
         )}
         {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
         {saved && !error && <p className="text-sm text-green-600">Saved.</p>}
-        <button type="submit" disabled={saving || uploading} className="px-4 py-2 rounded-xl bg-[var(--accent-primary)] text-white font-medium hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed">
-          <Save className="w-4 h-4 inline" /> {saving ? "Saving…" : uploading ? "Uploading…" : "Save"}
-        </button>
+        <SubmitButton
+          saving={saving || uploading}
+          disabled={saving || uploading}
+          success={saved && !error}
+          idleLabel={<span className="inline-flex items-center gap-2"><Save className="h-4 w-4" />Save</span>}
+          savingLabel={uploading ? "Uploading…" : "Saving…"}
+        />
       </form>
     </div>
   );

@@ -272,7 +272,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   );
   const newsCategories = useMemo(
     () =>
-      ["All", ...mergeOrdered(baseNewsCategories, unique(news.map((n) => n.category)))],
+      mergeOrdered(baseNewsCategories, unique(news.map((n) => n.category))),
     [news]
   );
   const personCategories = useMemo(

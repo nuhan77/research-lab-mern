@@ -85,7 +85,7 @@ export interface AdminContentValue {
   createResource: (
     resource: ResourceKey,
     body: Record<string, unknown>
-  ) => Promise<void>;
+  ) => Promise<AdminRow>;
   updateResource: (
     resource: ResourceKey,
     idOrSlug: string,
@@ -298,6 +298,7 @@ export function AdminContentProvider({
       applyRow(resource, rowKey(created), "insert", created);
       await reload(resource);
       await refreshDashboard();
+      return created;
     },
     [applyRow, reload, refreshDashboard]
   );

@@ -4,10 +4,10 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { Menu, X, Sun, Moon, ChevronDown, Search } from "lucide-react";
-import { useTheme } from "@/hooks/useTheme";
+import { Menu, X, ChevronDown, Search } from "lucide-react";
 import { navItems } from "@/data/navigation";
 import main_logo from "../../src/assets/logo/lab-logo.png"
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -15,7 +15,6 @@ export function Header() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
-  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navRefs = useRef<Map<string, HTMLElement>>(new Map());
   const navContainerRef = useRef<HTMLDivElement>(null);
@@ -128,7 +127,7 @@ export function Header() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-100 transition-all duration-300 ${
         isScrolled
           ? "bg-[var(--bg-primary)]/95 backdrop-blur-md border-b border-[var(--border-primary)] shadow-sm"
           : "bg-transparent"
@@ -268,18 +267,7 @@ export function Header() {
             </button>
 
             {/* Theme Toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-            >
-              {theme === "light" ? (
-                <Moon className="w-5 h-5" aria-hidden="true" />
-              ) : (
-                <Sun className="w-5 h-5" aria-hidden="true" />
-              )}
-            </button>
+            <ThemeToggle />
 
             {/* Mobile Menu Button */}
             <button

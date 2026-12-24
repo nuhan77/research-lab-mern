@@ -166,7 +166,9 @@ export function serializePublication(
   const out: Record<string, unknown> = {
     id: base.slug,
     title: base.title,
-    authors: base.authors ?? [],
+    authors: (base.authors ?? [])
+      .map((a: unknown) => refName(a) ?? (typeof a === "string" ? a : ""))
+      .filter((s: string) => s.length > 0),
     journal: base.journal ?? "",
     year: base.year,
     type: base.type,

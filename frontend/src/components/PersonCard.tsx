@@ -22,11 +22,21 @@ function nameParts(fullName: string): { surname: string; initials: Set<string> }
  * Publication authors are stored abbreviated ("J. Uddin"), so match on
  * surname + initials instead of the full display name.
  */
-function isAuthorOf(fullName: string, author: string): boolean {
-  if (NOISE.test(author.trim())) return false;
+function isAuthorOf(fullName: string, author: unknown): boolean {
+  const name =
+    typeof author === "string"
+      ? author
+      : author && typeof author === "object" && "name" in author && typeof (author as { name: unknown }).name === "string"
+        ? (author as { name: string }).name
+        : null;
+
+  if (!name) return false;
+
+  const trimmed = name.trim();
+  if (!trimmed || NOISE.test(trimmed)) return false;
 
   const { surname, initials } = nameParts(fullName);
-  const authorTokens = author.trim().split(/\s+/);
+  const authorTokens = trimmed.split(/\s+/);
   const authorSurname = (authorTokens[authorTokens.length - 1] ?? "").toLowerCase();
 
   if (!surname || authorSurname !== surname) return false;
@@ -46,26 +56,23 @@ interface PersonCardProps {
   className?: string;
 }
 
-/**
- * Shared people card used across the site.
- *
- * On hover:
- * - The image stays stationary.
- * - The text panel slides upward.
- * - The stats panel slides upward from below the card.
- * - Both panels move at the same speed.
- * - The overall card height remains unchanged.
- */
-export function PersonCard({ person, delay = 0, className = "" }: PersonCardProps) {
+export function PersonCard({
+  person,
+  delay = 0,
+  className = "",
+}: PersonCardProps) {
   const projects = useProjects();
   const publications = usePublications();
 
-  const projectCount = projects.filter((p) =>
-    p.teamMembers.includes(person.id)
+  const projectCount = projects.filter(
+    (p) =>
+      Array.isArray(p.teamMembers) && p.teamMembers.includes(person.id)
   ).length;
 
-  const publicationCount = publications.filter((p) =>
-    p.authors.some((author) => isAuthorOf(person.name, author))
+  const publicationCount = publications.filter(
+    (p) =>
+      Array.isArray(p.authors) &&
+      p.authors.some((author) => isAuthorOf(person.name, author))
   ).length;
 
   const institution =
@@ -106,8 +113,18 @@ export function PersonCard({ person, delay = 0, className = "" }: PersonCardProp
         </div>
 
         {/* Text panel slides upward over the image */}
-        <div className="absolute inset-x-0 bottom-0 z-10           group-hover:rounded-t-[1.5rem]
-          group-focus-within:rounded-t-[1.5rem] bg-[var(--bg-primary)] px-5 pt-4 pb-5 text-center transition-transform duration-300 ease-out group-hover:-translate-y-9 group-focus-within:-translate-y-9">
+        <div
+          className="
+            absolute inset-x-0 bottom-0 z-10
+            bg-[var(--bg-primary)]
+            px-5 pt-4 pb-5 text-center
+            transition-all duration-300 ease-out
+            group-hover:-translate-y-9
+            group-focus-within:-translate-y-9
+            group-hover:rounded-t-[1.5rem]
+            group-focus-within:rounded-t-[1.5rem]
+          "
+        >
           <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
             {person.name}
           </h3>

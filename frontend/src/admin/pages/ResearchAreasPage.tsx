@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Route } from "react-router-dom";
+import { SearchBar } from "@/components/filters";
 import type { AdminRow } from "../api/adminApi";
 import { ConfirmDialog, ResourceFormModal } from "../components/Modal";
 import { ResourceCard } from "../components/ResourceCard";
@@ -38,17 +39,72 @@ export function ResearchAreasPage() {
   const refOptions = content.refOptions;
 
   const [query, setQuery] = useState("");
+  const [featured, setFeatured] = useState("All");
+  const [sort, setSort] = useState<"order" | "name-asc" | "name-desc">("order");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminRow | null>(null);
   const [form, setForm] = useState<AdminForm>({});
   const [deleting, setDeleting] = useState<AdminRow | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
 
+  const filters = [
+    {
+      id: "featured",
+      label: "Featured",
+      value: featured,
+      defaultValue: "All",
+      description: "Show only featured research areas.",
+      options: [
+        { label: "All Areas", value: "All" },
+        { label: "Featured only", value: "featured" },
+      ],
+      onChange: setFeatured,
+    },
+    {
+      id: "sort",
+      label: "Sort results",
+      value: sort,
+      defaultValue: "order",
+      description: "Choose how research areas are ordered.",
+      options: [
+        { label: "Default order", value: "order" },
+        { label: "Name — Ascending (A–Z)", value: "name-asc" },
+        { label: "Name — Descending (Z–A)", value: "name-desc" },
+      ],
+      onChange: (value: string) =>
+        setSort(value as "order" | "name-asc" | "name-desc"),
+    },
+  ];
+
   const filtered = useMemo(() => {
-    if (!query.trim()) return allRows;
-    const q = query.toLowerCase();
-    return allRows.filter((r) => Object.entries(r).some(([key, v]) => key !== "_id" && key !== "slug" && String(v ?? "").toLowerCase().includes(q)));
-  }, [allRows, query]);
+    const q = query.trim().toLowerCase();
+    const out = allRows.filter((row) => {
+      const matchesFeatured =
+        featured === "All" || Boolean(row.featured);
+      const matchesSearch =
+        q === "" ||
+        String(row.name ?? "").toLowerCase().includes(q) ||
+        String(row.shortDescription ?? "").toLowerCase().includes(q) ||
+        String(row.description ?? "").toLowerCase().includes(q);
+      return matchesFeatured && matchesSearch;
+    });
+
+    return [...out].sort((a, b) => {
+      const orderingA = Number(a.ordering ?? 0);
+      const orderingB = Number(b.ordering ?? 0);
+      const nameA = String(a.name ?? "");
+      const nameB = String(b.name ?? "");
+
+      switch (sort) {
+        case "name-asc":
+          return nameA.localeCompare(nameB);
+        case "name-desc":
+          return nameB.localeCompare(nameA);
+        default:
+          return orderingA - orderingB || nameA.localeCompare(nameB);
+      }
+    });
+  }, [allRows, featured, query, sort]);
 
   const openCreate = () => {
     setEditing(null);
@@ -88,11 +144,15 @@ export function ResearchAreasPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]" />
-          <input type="search" placeholder={`Search ${label.toLowerCase()}…`} value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9 pr-3 py-2 w-64 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]" />
-        </div>
-        <button type="button" onClick={openCreate} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-primary)] text-white font-medium hover:opacity-90 transition"><Plus className="w-4 h-4" /> New {singular}</button>
+        <SearchBar
+          value={query}
+          onChange={setQuery}
+          placeholder="Search research areas by name or description..."
+          label="Search research areas"
+          className="w-full md:w-[560px]"
+          filters={filters}
+        />
+        <button type="button" onClick={openCreate} className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2 font-medium text-white transition hover:opacity-90"><Plus className="h-4 w-4" /> New {label}</button>
       </div>
 
       {content.loading && <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-40 rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] animate-pulse" />)}</div>}

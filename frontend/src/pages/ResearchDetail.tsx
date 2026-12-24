@@ -6,7 +6,6 @@ import {
   GitBranch,
   Users,
   ArrowRight,
-  ChevronRight,
   Zap,
   Radio,
   ImageOff,
@@ -15,6 +14,7 @@ import { ResearchIcon, type ResearchIconName } from "@/assets/svg/research-icons
 import { useResearchArea, useProjects, usePublications, usePeople } from "@/lib/useContent";
 import { ContentImage } from "@/components/ContentImage";
 import { PersonCard } from "@/components/PersonCard";
+import { ProjectCard } from "@/components/ProjectCard";
 import { PublicationCard } from "@/components/PublicationCard";
 
 export function ResearchDetail() {
@@ -341,79 +341,11 @@ export function ResearchDetail() {
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {areaProjects.map((project, index) => (
-                <motion.article
+                <ProjectCard
                   key={project.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{
-                    duration: 0.5,
-                    delay: index * 0.1,
-                    ease: [0.25, 0.46, 0.45, 0.94],
-                  }}
-                  className="group bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden hover:border-[var(--accent-primary)]/50 hover:shadow-xl transition-all duration-300 flex flex-col h-full"
-                >
-                  <div className="aspect-video bg-[var(--bg-tertiary)] relative overflow-hidden">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <ResearchIcon
-                        name={icon}
-                        size={48}
-                        className="text-[var(--accent-primary)]/50"
-                        aria-hidden="true"
-                      />
-                    </div>
-
-                    <div className="absolute top-4 right-4">
-                      <span
-                        className={`px-2.5 py-1 text-xs font-medium rounded-full ${
-                          project.status === "Ongoing"
-                            ? "bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20"
-                            : "bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] border border-[var(--border-primary)]"
-                        }`}
-                      >
-                        {project.status}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-6 flex flex-col flex-1 gap-4">
-                    <h3 className="font-serif text-xl font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
-                      <Link
-                        to={`/projects/${project.id}`}
-                        className="hover:text-[var(--accent-primary)] transition-colors"
-                      >
-                        {project.title}
-                      </Link>
-                    </h3>
-                    <p className="text-sm text-[var(--text-tertiary)]">
-                      <span className="font-medium text-[var(--text-secondary)]">Area:</span>{" "}
-                      {project.category}
-                      <span className="mx-2" aria-hidden="true">•</span>
-                      <time dateTime={project.startDate}>
-                        {new Date(project.startDate).getFullYear()}–
-                        {project.endDate
-                          ? new Date(project.endDate).getFullYear()
-                          : "Present"}
-                      </time>
-                    </p>
-                    <p className="text-[var(--text-secondary)] leading-relaxed line-clamp-3">
-                      {project.shortDescription}
-                    </p>
-                    <div className="mt-auto flex items-center justify-between gap-4 text-sm text-[var(--text-tertiary)] pt-4 border-t border-[var(--border-primary)]">
-                      <span className="flex items-center gap-1">
-                        <Users className="w-4 h-4" aria-hidden="true" />
-                        {project.teamMembers.length} members
-                      </span>
-                      <Link
-                        to={`/projects/${project.id}`}
-                        className="text-[var(--accent-primary)] hover:text-[var(--accent-primary)]/80 font-medium flex items-center gap-1"
-                      >
-                        Details
-                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </div>
-                </motion.article>
+                  project={project}
+                  delay={index * 0.05}
+                />
               ))}
             </div>
 

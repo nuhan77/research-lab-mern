@@ -1,27 +1,61 @@
 import { useMemo, useState } from "react";
-import { motion, useReducedMotion, AnimatePresence  } from "motion/react";
-import { X, Search, GitBranch, SlidersHorizontal, ChevronDown } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { X, GitBranch } from "lucide-react";
 import { ProjectCard } from "@/components/ProjectCard";
+import { SearchBar } from "@/components/filters";
 import { useContent } from "@/lib/useContent";
 import type { ComponentProps } from "react";
 
-const statuses = ["All", "Ongoing", "Completed"] as const;
-type ProjectStatus = (typeof statuses)[number];
+const statuses = ["All", "Ongoing", "Completed", "Planned"];
+type ProjectSort = "latest" | "oldest";
 
 export function Projects() {
   const { projects, projectCategories } = useContent();
   const prefersReducedMotion = useReducedMotion();
-  const [showFilters, setShowFilters] = useState(false);
   const categories = useMemo(() => ["All", ...projectCategories], [projectCategories]);
 
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [selectedStatus, setSelectedStatus] = useState<ProjectStatus>("All");
+  const [selectedStatus, setSelectedStatus] = useState<string>("All");
+  const [sort, setSort] = useState<ProjectSort>("latest");
   const [searchQuery, setSearchQuery] = useState("");
+
+  const filters = [
+    {
+      id: "category",
+      label: "Category",
+      value: selectedCategory,
+      defaultValue: "All",
+      description: "Filter projects by research category.",
+      options: categories.map((category) => ({ label: category, value: category })),
+      onChange: setSelectedCategory,
+    },
+    {
+      id: "status",
+      label: "Project status",
+      value: selectedStatus,
+      defaultValue: "All",
+      description: "Filter projects by their current status.",
+      options: statuses.map((status) => ({ label: status, value: status })),
+      onChange: setSelectedStatus,
+    },
+    {
+      id: "sort",
+      label: "Sort results",
+      value: sort,
+      defaultValue: "latest",
+      description: "Choose how project results are ordered.",
+      options: [
+        { label: "Latest", value: "latest" },
+        { label: "Oldest", value: "oldest" },
+      ],
+      onChange: (value: string) => setSort(value as ProjectSort),
+    },
+  ];
 
   const filteredProjects = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    return projects.filter((project) => {
+    const filtered = projects.filter((project) => {
       const matchesCategory =
         selectedCategory === "All" || project.category === selectedCategory;
       const matchesStatus =
@@ -36,14 +70,26 @@ export function Projects() {
 
       return matchesCategory && matchesStatus && matchesSearch;
     });
-  }, [projects, selectedCategory, selectedStatus, searchQuery]);
+
+    return [...filtered].sort((a, b) => {
+      const dateA = new Date(a.startDate).getTime();
+      const dateB = new Date(b.startDate).getTime();
+      const safeA = Number.isNaN(dateA) ? 0 : dateA;
+      const safeB = Number.isNaN(dateB) ? 0 : dateB;
+      return sort === "latest" ? safeB - safeA : safeA - safeB;
+    });
+  }, [projects, selectedCategory, selectedStatus, searchQuery, sort]);
 
   const hasActiveFilters =
-    selectedCategory !== "All" || selectedStatus !== "All" || searchQuery.trim() !== "";
+    selectedCategory !== "All" ||
+    selectedStatus !== "All" ||
+    sort !== "latest" ||
+    searchQuery.trim() !== "";
 
   const clearFilters = () => {
     setSelectedCategory("All");
     setSelectedStatus("All");
+    setSort("latest");
     setSearchQuery("");
   };
 
@@ -119,246 +165,30 @@ export function Projects() {
         </div>
       </section>
 
-      {/* Filters and search */}
-
-{/* Search & Filters */}
-<section className="py-8 lg:py-12" aria-labelledby="filters-title">
-  <div className="mx-auto max-w-[1400px] px-4 md:px-8">
-    <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.5 }}
-      className="space-y-4"
-    >
-      {/* Search Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search
-            className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-tertiary)]"
-            aria-hidden="true"
-          />
-
-          <input
-            type="search"
-            placeholder="Search projects by title, description, or technology..."
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            className="w-full rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] py-3.5 pl-12 pr-4 text-[var(--text-primary)] shadow-sm outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[var(--accent-primary)] focus:ring-4 focus:ring-[var(--accent-primary)]/10"
-            aria-label="Search projects"
-          />
-        </div>
-
-        {/* Filters Toggle */}
-        <button
-          type="button"
-          onClick={() => setShowFilters((previous) => !previous)}
-          aria-expanded={showFilters}
-          aria-controls="project-filters-panel"
-          className={`inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3.5 text-sm font-medium transition-all duration-200 ${
-            showFilters || hasActiveFilters
-              ? "border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]"
-              : "border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)]"
-          }`}
-        >
-          <SlidersHorizontal className="h-4 w-4" />
-          Filters
-
-          {hasActiveFilters && (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent-primary)] px-1.5 text-xs text-white">
-              {(selectedCategory !== "All" ? 1 : 0) +
-                (selectedStatus !== "All" ? 1 : 0)}
-            </span>
-          )}
-
-          <ChevronDown
-            className={`h-4 w-4 transition-transform duration-200 ${
-              showFilters ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-      </div>
-
-      {/* Expandable Filters Panel */}
-      <AnimatePresence initial={false}>
-        {showFilters && (
+      {/* Search and filters */}
+      <section className="py-8 lg:py-12" aria-labelledby="filters-title">
+        <div className="mx-auto max-w-[1400px] px-4 md:px-8">
           <motion.div
-            id="project-filters-panel"
-            key="filters-panel"
-            initial={{ opacity: 0, height: 0, y: -8 }}
-            animate={{ opacity: 1, height: "auto", y: 0 }}
-            exit={{ opacity: 0, height: 0, y: -8 }}
-            transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="overflow-hidden"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5 }}
           >
-            <div className="space-y-5 rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-secondary)]/55 p-5 shadow-sm sm:p-6">
+            <h2 id="filters-title" className="sr-only">
+              Search and filter projects
+            </h2>
 
-              {/* Panel Header */}
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2
-                    id="filters-title"
-                    className="text-lg font-semibold text-[var(--text-primary)]"
-                  >
-                    Filter Projects
-                  </h2>
-                  <p className="mt-1 text-sm text-[var(--text-tertiary)]">
-                    Narrow down projects by category and status.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setShowFilters(false)}
-                  className="rounded-lg p-2 text-[var(--text-tertiary)] transition hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)]"
-                  aria-label="Close filters"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              <div className="h-px bg-[var(--border-primary)]" />
-
-              {/* Category Filter */}
-              <div className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-                  Category
-                </h3>
-
-                <div className="flex flex-wrap gap-2">
-                  {categories.map((category) => (
-                    <button
-                      key={category}
-                      type="button"
-                      onClick={() => setSelectedCategory(category)}
-                      aria-pressed={selectedCategory === category}
-                      className={`rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ${
-                        selectedCategory === category
-                          ? "bg-[var(--accent-primary)] text-white shadow-md"
-                          : "border border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)]"
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Status Filter */}
-              <div className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-                  Project Status
-                </h3>
-
-                <div className="flex flex-wrap gap-2">
-                  {statuses.map((status) => (
-                    <button
-                      key={status}
-                      type="button"
-                      onClick={() => setSelectedStatus(status)}
-                      aria-pressed={selectedStatus === status}
-                      className={`rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ${
-                        selectedStatus === status
-                          ? "bg-[var(--accent-primary)] text-white shadow-md"
-                          : "border border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/50 hover:text-[var(--accent-primary)]"
-                      }`}
-                    >
-                      {status}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Footer */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-primary)] pt-4">
-                <p className="text-sm text-[var(--text-tertiary)]">
-                  {filteredProjects.length} projects found
-                </p>
-
-                <div className="flex items-center gap-3">
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      onClick={clearFilters}
-                      className="text-sm font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent-primary)]"
-                    >
-                      Clear all
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setShowFilters(false)}
-                    className="rounded-lg bg-[var(--accent-primary)] px-5 py-2 text-sm font-medium text-white transition hover:opacity-90"
-                  >
-                    Apply filters
-                  </button>
-                </div>
-              </div>
-            </div>
+            <SearchBar
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder="Search projects by title, description, or technology..."
+              label="Search projects"
+              className="mx-auto max-w-2xl"
+              filters={filters}
+            />
           </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Active Filter Summary */}
-      {hasActiveFilters && !showFilters && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-[var(--text-tertiary)]">
-            Active:
-          </span>
-
-          {selectedCategory !== "All" && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)]/10 px-3 py-1 text-sm text-[var(--accent-primary)]">
-              {selectedCategory}
-              <button
-                type="button"
-                onClick={() => setSelectedCategory("All")}
-                aria-label="Remove category filter"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </span>
-          )}
-
-          {selectedStatus !== "All" && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)]/10 px-3 py-1 text-sm text-[var(--accent-primary)]">
-              {selectedStatus}
-              <button
-                type="button"
-                onClick={() => setSelectedStatus("All")}
-                aria-label="Remove status filter"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </span>
-          )}
-
-          {searchQuery.trim() !== "" && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)]/10 px-3 py-1 text-sm text-[var(--accent-primary)]">
-              Search: {searchQuery}
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="ml-1 text-sm text-[var(--text-tertiary)] transition hover:text-[var(--accent-primary)]"
-          >
-            Clear all
-          </button>
         </div>
-      )}
-    </motion.div>
-  </div>
-</section>
-
+      </section>
 
       {/* Results count */}
       <div className="mx-auto max-w-[1400px] px-4 pb-2 md:px-8">

@@ -9,6 +9,7 @@ import { ModalScrollbar, injectModalScrollbarStyles } from "./ModalScrollbar";
 import { validateResourceFields } from "../utils/validation";
 import { SelectDropdown } from "./SelectDropdown";
 import { ImageUpload, ImageListUpload } from "./ImageUpload";
+import { SubmitButton } from "./SubmitButton";
 
 interface ModalProps {
   isOpen: boolean;
@@ -45,7 +46,6 @@ export function Modal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
@@ -707,6 +707,7 @@ export function ResourceFormModal({
   size = "lg",
 }: ResourceFormModalProps) {
   const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busyFields, setBusyFields] = useState<Record<string, boolean>>({});
@@ -715,6 +716,7 @@ export function ResourceFormModal({
   useEffect(() => {
     if (!isOpen) return;
     setSaving(false);
+    setSaveSuccess(false);
     setFieldErrors({});
     setFormError(null);
     setBusyFields({});
@@ -730,7 +732,9 @@ export function ResourceFormModal({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving || saveSuccess) return;
     setFormError(null);
+    setSaveSuccess(false);
 
     if (uploading) {
       setFormError("Please wait for the image upload to finish.");
@@ -747,6 +751,9 @@ export function ResourceFormModal({
     setSaving(true);
     try {
       await onSave();
+      setSaveSuccess(true);
+      setSaving(false);
+      await new Promise((resolve) => window.setTimeout(resolve, 1000));
       onClose();
     } catch (err: any) {
       // Map backend field-level validation details (path + message) onto inputs.
@@ -760,7 +767,6 @@ export function ResourceFormModal({
       }
       if (Object.keys(serverErrors).length > 0) setFieldErrors(serverErrors);
       setFormError(err?.message || "Save failed");
-    } finally {
       setSaving(false);
     }
   };
@@ -791,14 +797,14 @@ export function ResourceFormModal({
           >
             Cancel
           </button>
-          <button
-            type="submit"
+          <SubmitButton
             form="resource-form"
-            disabled={saving || uploading}
-            className="px-4 py-2 rounded-lg bg-[var(--accent-primary)] text-white font-medium hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {saving ? savingLabel : uploading ? "Uploading…" : submitLabel}
-          </button>
+            saving={saving || uploading}
+            disabled={saving || uploading || saveSuccess}
+            success={saveSuccess}
+            idleLabel={uploading ? "Uploading…" : submitLabel}
+            savingLabel={uploading ? "Uploading…" : savingLabel}
+          />
         </>
       }
     >

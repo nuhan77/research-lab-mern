@@ -1,8 +1,9 @@
 ﻿"use client";
 
 import { useMemo, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Route } from "react-router-dom";
+import { SearchBar } from "@/components/filters";
 import type { AdminRow } from "../api/adminApi";
 import { ConfirmDialog, ResourceFormModal } from "../components/Modal";
 import { ResourceCard } from "../components/ResourceCard";
@@ -74,19 +75,91 @@ export function NewsPage() {
   const refOptions = content.refOptions;
 
   const [query, setQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [sort, setSort] = useState<"latest" | "oldest" | "this-year" | "this-month">("latest");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminRow | null>(null);
   const [form, setForm] = useState<AdminForm>({});
   const [deleting, setDeleting] = useState<AdminRow | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
 
+  const newsCategories = useMemo(() => {
+    const categories = new Set<string>();
+    for (const row of allRows) {
+      const category = String(row.category ?? "").trim();
+      if (category) categories.add(category);
+    }
+    return [...categories].sort();
+  }, [allRows]);
+
+  const filters = [
+    {
+      id: "category",
+      label: "Category",
+      value: selectedCategory,
+      defaultValue: "All",
+      description: "Filter news and events by category.",
+      options: ["All", ...newsCategories].map((category) => ({
+        label: category,
+        value: category,
+      })),
+      onChange: setSelectedCategory,
+    },
+    {
+      id: "sort",
+      label: "Sort results",
+      value: sort,
+      defaultValue: "latest",
+      description: "Choose how news and event results are ordered.",
+      options: [
+        { label: "Latest", value: "latest" },
+        { label: "Oldest", value: "oldest" },
+        { label: "This year", value: "this-year" },
+        { label: "This month", value: "this-month" },
+      ],
+      onChange: (value: string) =>
+        setSort(value as "latest" | "oldest" | "this-year" | "this-month"),
+    },
+  ];
+
   const filtered = useMemo(() => {
-    if (!query.trim()) return allRows;
-    const q = query.toLowerCase();
-    return allRows.filter((r) =>
-      Object.entries(r).some(([key, v]) => key !== "_id" && key !== "slug" && String(v ?? "").toLowerCase().includes(q))
-    );
-  }, [allRows, query]);
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
+    const q = query.trim().toLowerCase();
+
+    const out = allRows.filter((row) => {
+      const matchesCategory =
+        selectedCategory === "All" ||
+        String(row.category ?? "") === selectedCategory;
+      const matchesSearch =
+        q === "" || String(row.title ?? "").toLowerCase().includes(q);
+      const matchesPeriod =
+        sort !== "this-year" && sort !== "this-month"
+          ? true
+          : (() => {
+              const itemDate = new Date(String(row.date ?? ""));
+              if (Number.isNaN(itemDate.getTime())) return false;
+              if (sort === "this-year") {
+                return itemDate.getFullYear() === currentYear;
+              }
+              return (
+                itemDate.getFullYear() === currentYear &&
+                itemDate.getMonth() === currentMonth
+              );
+            })();
+      return matchesCategory && matchesSearch && matchesPeriod;
+    });
+
+    const isOldest = sort === "oldest";
+    return [...out].sort((a, b) => {
+      const dateA = new Date(String(a.date ?? "")).getTime();
+      const dateB = new Date(String(b.date ?? "")).getTime();
+      const safeA = Number.isNaN(dateA) ? 0 : dateA;
+      const safeB = Number.isNaN(dateB) ? 0 : dateB;
+      return isOldest ? safeA - safeB : safeB - safeA;
+    });
+  }, [allRows, selectedCategory, query, sort]);
 
   const openCreate = () => {
     setEditing(null);
@@ -136,22 +209,20 @@ export function NewsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]" />
-          <input
-            type="search"
-            placeholder={`Search ${label.toLowerCase()}...`}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="pl-9 pr-3 py-2 w-64 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
-          />
-        </div>
+        <SearchBar
+          value={query}
+          onChange={setQuery}
+          placeholder="Search news by title..."
+          label="Search news"
+          className="w-full md:w-[560px]"
+          filters={filters}
+        />
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-primary)] text-white font-medium hover:opacity-90 transition"
+          className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2 font-medium text-white transition hover:opacity-90"
         >
-          <Plus className="w-4 h-4" /> New {singular}
+          <Plus className="h-4 w-4" /> New News Item
         </button>
       </div>
 

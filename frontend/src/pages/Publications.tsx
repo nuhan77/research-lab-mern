@@ -1,254 +1,430 @@
-﻿"use client";
+﻿
+"use client";
 
 import { useState, useMemo } from "react";
 import { motion } from "motion/react";
-import { X, Search, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
+import { X, BookOpen } from "lucide-react";
 import { useContent } from "@/lib/useContent";
 import { PublicationCard } from "@/components/PublicationCard";
+import { SearchBar } from "@/components/filters";
+import { LibraryIllustration } from "@/assets/svg/LibraryIllustration";
+
+// ==================================================
+// TYPES
+// ==================================================
+
+type PublicationSort =
+  | "order"
+  | "year-asc"
+  | "year-desc"
+  | "title-asc"
+  | "title-desc"
+  | "type-asc"
+  | "type-desc";
+
+// ==================================================
+// HELPERS
+// ==================================================
+
+function authorName(author: unknown): string {
+  if (typeof author === "string") return author;
+
+  if (author && typeof author === "object" && "name" in author) {
+    const name = (author as { name: unknown }).name;
+    return typeof name === "string" ? name : "";
+  }
+
+  return "";
+}
+
+// ==================================================
+// PUBLICATION FILTER CONFIGURATION
+//
+// All filter definitions are maintained here.
+// SearchBar handles the dropdowns, active selections,
+// filter count, and clearing automatically.
+// ==================================================
+
+function createPublicationFilters({
+  publicationYears,
+  publicationTypes,
+  allAuthors,
+  selectedYear,
+  selectedType,
+  selectedAuthor,
+  sort,
+  setSelectedYear,
+  setSelectedType,
+  setSelectedAuthor,
+  setSort,
+}: {
+  publicationYears: number[];
+  publicationTypes: string[];
+  allAuthors: string[];
+  selectedYear: string;
+  selectedType: string;
+  selectedAuthor: string;
+  sort: PublicationSort;
+  setSelectedYear: (value: string) => void;
+  setSelectedType: (value: string) => void;
+  setSelectedAuthor: (value: string) => void;
+  setSort: (value: PublicationSort) => void;
+}) {
+  return [
+    // PUBLICATION YEAR
+    {
+      id: "year",
+      label: "Publication year",
+      value: selectedYear,
+      defaultValue: "All",
+      description: "Filter publications by their publication year.",
+      options: [
+        { label: "All Years", value: "All" },
+        ...publicationYears.map((year) => ({
+          label: year.toString(),
+          value: year.toString(),
+        })),
+      ],
+      onChange: setSelectedYear,
+    },
+
+    // PUBLICATION TYPE
+    {
+      id: "type",
+      label: "Publication type",
+      value: selectedType,
+      defaultValue: "All",
+      description: "Choose a category of research publication.",
+      options: [
+        { label: "All Types", value: "All" },
+        ...publicationTypes.map((type) => ({
+          label: type,
+          value: type,
+        })),
+      ],
+      onChange: setSelectedType,
+    },
+
+    // AUTHOR
+    {
+      id: "author",
+      label: "Author",
+      value: selectedAuthor,
+      defaultValue: "All",
+      description: "Find publications by a specific researcher.",
+      options: [
+        { label: "All Authors", value: "All" },
+        ...allAuthors.map((author) => ({
+          label: author,
+          value: author,
+        })),
+      ],
+      onChange: setSelectedAuthor,
+    },
+
+    // SORTING
+    {
+      id: "sort",
+      label: "Sort results",
+      value: sort,
+      defaultValue: "order",
+      description: "Choose how publication results are organized.",
+      options: [
+        { label: "Default order", value: "order" },
+        { label: "Publication year — Ascending", value: "year-asc" },
+        { label: "Publication year — Descending", value: "year-desc" },
+        { label: "Title — Ascending (A–Z)", value: "title-asc" },
+        { label: "Title — Descending (Z–A)", value: "title-desc" },
+        { label: "Publication type — Ascending", value: "type-asc" },
+        { label: "Publication type — Descending", value: "type-desc" },
+      ],
+      onChange: (value: string) => setSort(value as PublicationSort),
+    },
+  ];
+}
+
+// ==================================================
+// PUBLICATIONS PAGE
+// ==================================================
 
 export function Publications() {
   const { publications, publicationTypes, publicationYears } = useContent();
-  const allAuthors = [...new Set(publications.flatMap(p => p.authors))].sort();
-  const [selectedYear, setSelectedYear] = useState<string>("All");
-  const [selectedType, setSelectedType] = useState<string>("All");
-  const [selectedAuthor, setSelectedAuthor] = useState<string>("All");
+
+  // -----------------------------------------------
+  // AUTHOR OPTIONS
+  // -----------------------------------------------
+
+  const allAuthors = useMemo(
+    () =>
+      [...new Set(
+        publications
+          .flatMap((publication) =>
+            (Array.isArray(publication.authors) ? publication.authors : [])
+              .map(authorName)
+              .filter(Boolean)
+          )
+      )].sort(),
+    [publications]
+  );
+
+  // -----------------------------------------------
+  // FILTER AND SEARCH STATE
+  // -----------------------------------------------
+
+  const [selectedYear, setSelectedYear] = useState("All");
+  const [selectedType, setSelectedType] = useState("All");
+  const [selectedAuthor, setSelectedAuthor] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"order" | "year" | "title" | "type">("order");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const [showFilters, setShowFilters] = useState(false);
+
+  // -----------------------------------------------
+  // SORT STATE
+  // -----------------------------------------------
+
+  const [sort, setSort] = useState<PublicationSort>("order");
+
+  // -----------------------------------------------
+  // FILTER CONFIGURATION
+  // -----------------------------------------------
+
+  const publicationFilters = createPublicationFilters({
+    publicationYears,
+    publicationTypes,
+    allAuthors,
+    selectedYear,
+    selectedType,
+    selectedAuthor,
+    sort,
+    setSelectedYear,
+    setSelectedType,
+    setSelectedAuthor,
+    setSort,
+  });
+
+  // -----------------------------------------------
+  // FILTER AND SORT PUBLICATIONS
+  // -----------------------------------------------
 
   const filteredPublications = useMemo(() => {
-    let result = publications.filter(pub => {
-      const matchesYear = selectedYear === "All" || pub.year.toString() === selectedYear;
-      const matchesType = selectedType === "All" || pub.type === selectedType;
-      const matchesAuthor = selectedAuthor === "All" || pub.authors.includes(selectedAuthor);
-      const matchesSearch = searchQuery === "" || 
-        pub.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        pub.authors.some(a => a.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        pub.journal.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        pub.keywords.some(k => k.toLowerCase().includes(searchQuery.toLowerCase()));
+    let result = publications.filter((pub) => {
+      const authors = (Array.isArray(pub.authors) ? pub.authors : []).map(authorName);
+      const keywords = Array.isArray(pub.keywords) ? pub.keywords : [];
+      const q = searchQuery.toLowerCase();
+
+      const matchesYear =
+        selectedYear === "All" || pub.year.toString() === selectedYear;
+
+      const matchesType =
+        selectedType === "All" || pub.type === selectedType;
+
+      const matchesAuthor =
+        selectedAuthor === "All" || authors.includes(selectedAuthor);
+
+      const matchesSearch =
+        searchQuery === "" ||
+        (pub.title || "").toLowerCase().includes(q) ||
+        authors.some((author) => author.toLowerCase().includes(q)) ||
+        (pub.journal || "").toLowerCase().includes(q) ||
+        keywords.some((keyword: unknown) => String(keyword).toLowerCase().includes(q));
+
       return matchesYear && matchesType && matchesAuthor && matchesSearch;
     });
 
     result.sort((a, b) => {
-      let comparison = 0;
-      if (sortBy === "order") comparison = ((a as any).ordering ?? 0) - ((b as any).ordering ?? 0) || b.year - a.year;
-      else if (sortBy === "year") comparison = a.year - b.year || ((a as any).ordering ?? 0) - ((b as any).ordering ?? 0);
-      else if (sortBy === "title") comparison = a.title.localeCompare(b.title);
-      else if (sortBy === "type") comparison = a.type.localeCompare(b.type);
-      return sortOrder === "asc" ? comparison : -comparison;
+      const orderingA = (a as { ordering?: number }).ordering ?? 0;
+      const orderingB = (b as { ordering?: number }).ordering ?? 0;
+
+      switch (sort) {
+        case "year-asc":
+          return a.year - b.year || orderingA - orderingB;
+        case "year-desc":
+          return b.year - a.year || orderingA - orderingB;
+        case "title-asc":
+          return a.title.localeCompare(b.title);
+        case "title-desc":
+          return b.title.localeCompare(a.title);
+        case "type-asc":
+          return a.type.localeCompare(b.type);
+        case "type-desc":
+          return b.type.localeCompare(a.type);
+        default:
+          return orderingA - orderingB || b.year - a.year;
+      }
     });
 
     return result;
-  }, [publications, selectedYear, selectedType, selectedAuthor, searchQuery, sortBy, sortOrder]);
+  }, [
+    publications,
+    selectedYear,
+    selectedType,
+    selectedAuthor,
+    searchQuery,
+    sort,
+  ]);
 
-  const hasActiveFilters = selectedYear !== "All" || selectedType !== "All" || selectedAuthor !== "All" || searchQuery !== "";
+  // -----------------------------------------------
+  // RESET ALL SEARCH AND FILTER OPTIONS
+  // -----------------------------------------------
 
-  const toggleSortOrder = () => {
-    setSortOrder(prev => prev === "asc" ? "desc" : "asc");
+  const resetPublicationSearch = () => {
+    setSearchQuery("");
+    setSelectedYear("All");
+    setSelectedType("All");
+    setSelectedAuthor("All");
+    setSort("order");
   };
+
+  // -----------------------------------------------
+  // PAGE
+  // -----------------------------------------------
 
   return (
     <>
-      {/* Page Header */}
-      <section className="py-16 lg:py-24 bg-[var(--bg-secondary)] border-b border-[var(--border-primary)]" aria-labelledby="page-title">
-        <div className="mx-auto max-w-[1400px] px-4 md:px-8">
+      {/* ==========================================
+          HERO SECTION
+      ========================================== */}
+
+      <section className="relative isolate overflow-hidden border-b border-[var(--border-primary)] bg-[var(--bg-secondary)]" aria-labelledby="page-title">
+
+        {/* BACKGROUND DECORATION */}
+
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-[var(--accent-primary)]/[0.07] blur-3xl" />
+          <div className="absolute -bottom-48 -left-32 h-[26rem] w-[26rem] rounded-full bg-[var(--accent-primary)]/[0.05] blur-3xl" />
+        </div>
+
+        <div className="relative mx-auto grid max-w-[1400px] items-center gap-8 px-4 py-14 sm:px-6 md:px-8 lg:min-h-[560px] lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:py-20">
+
+          {/* HERO TEXT */}
+
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="relative z-10 max-w-2xl"
           >
-            <p className="text-sm font-medium text-[var(--accent-primary)] uppercase tracking-wider mb-3">Publications</p>
-            <h1 id="page-title" className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-[var(--text-primary)] tracking-tight mb-4">
+            <p className="mb-3 text-sm font-medium uppercase tracking-wider text-[var(--accent-primary)]">
+              Publications
+            </p>
+
+            <h1 id="page-title" className="mb-4 font-serif text-4xl font-medium tracking-tight text-[var(--text-primary)] md:text-5xl lg:text-6xl">
               Publication Library
             </h1>
-            <p className="text-lg text-[var(--text-secondary)] max-w-3xl leading-relaxed">
-              Browse our collection of journal articles, conference papers, book chapters, and patents. 
-              Filter by year, type, author, or search across all fields.
+
+            <p className="max-w-3xl text-lg leading-relaxed text-[var(--text-secondary)]">
+              Browse our collection of journal articles, conference papers, book chapters, and patents. Filter by year, type, author, or search across all fields.
             </p>
+
+            {/* PUBLICATION STATISTICS */}
+
+            <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-[var(--text-tertiary)]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-primary)] bg-[var(--bg-primary)]/70 px-4 py-2">
+                <BookOpen className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                {publications.length} publications
+              </span>
+
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-primary)] bg-[var(--bg-primary)]/70 px-4 py-2">
+                {publicationYears.length} years covered
+              </span>
+
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-primary)] bg-[var(--bg-primary)]/70 px-4 py-2">
+                {publicationTypes.length} publication types
+              </span>
+            </div>
+          </motion.div>
+
+          {/* HERO ILLUSTRATION */}
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, x: 18 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            transition={{ duration: 0.9, delay: 0.12, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="relative mx-auto w-full max-w-[620px] lg:max-w-none"
+          >
+            <motion.div
+              aria-hidden="true"
+              className="absolute inset-[12%] rounded-full bg-[var(--accent-primary)]/[0.08] blur-3xl"
+              animate={{ scale: [0.96, 1.04, 0.96], opacity: [0.55, 0.85, 0.55] }}
+              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+            />
+
+            <motion.div
+              className="relative"
+              animate={{ y: [0, -7, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <LibraryIllustration className="mx-auto w-full drop-shadow-[0_24px_45px_rgba(0,0,0,0.08)]" />
+            </motion.div>
           </motion.div>
         </div>
       </section>
 
-      {/* Filters & Search */}
-      <section className="py-8 lg:py-12" aria-labelledby="filters-title">
+      {/* ==========================================
+          SEARCH AND FILTERS
+      ========================================== */}
+
+      <section className="relative z-30 py-8 lg:py-12" aria-labelledby="filters-title">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
+
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="space-y-6"
           >
-            {/* Search */}
-            <div className="relative max-w-xl">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)]" aria-hidden="true" />
-              <input
-                type="search"
-                placeholder="Search publications by title, author, journal, or keyword..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all duration-200"
-                aria-label="Search publications"
-              />
-            </div>
+            <h2 id="filters-title" className="sr-only">
+              Search and filter publications
+            </h2>
 
-            {/* Filter Dropdowns */}
-            <div className="flex flex-wrap gap-3" role="group" aria-label="Publication filters">
-              <div className="relative" role="group" aria-label="Year filter">
-                <button
-                  type="button"
-                  className="flex items-center gap-2 px-4 py-2 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/50 transition-all duration-200"
-                  onClick={() => setShowFilters(!showFilters)}
-                  aria-haspopup="listbox"
-                  aria-expanded={showFilters}
-                >
-                  <span>{selectedYear === "All" ? "All Years" : selectedYear}</span>
-                  {showFilters ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                </button>
-                {showFilters && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="absolute top-full left-0 mt-2 w-48 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl shadow-lg py-2 z-10"
-                    role="listbox"
-                  >
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={selectedYear === "All"}
-                      onClick={() => { setSelectedYear("All"); setShowFilters(false); }}
-                      className="w-full px-4 py-2 text-left text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]"
-                    >
-                      All Years
-                    </button>
-                    {publicationYears.map(year => (
-                      <button
-                        key={year}
-                        type="button"
-                        role="option"
-                        aria-selected={selectedYear === year.toString()}
-                        onClick={() => { setSelectedYear(year.toString()); setShowFilters(false); }}
-                        className="w-full px-4 py-2 text-left text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]"
-                      >
-                        {year}
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </div>
+            {/* SINGLE SEARCH BAR COMPONENT */}
 
-              <div className="relative" role="group" aria-label="Type filter">
-                <select
-                  value={selectedType}
-                  onChange={(e) => setSelectedType(e.target.value)}
-                  className="px-4 py-2 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] appearance-none pr-10"
-                  aria-label="Filter by publication type"
-                >
-                  <option value="All">All Types</option>
-                  {publicationTypes.map(type => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="relative" role="group" aria-label="Author filter">
-                <select
-                  value={selectedAuthor}
-                  onChange={(e) => setSelectedAuthor(e.target.value)}
-                  className="px-4 py-2 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] appearance-none pr-10"
-                  aria-label="Filter by author"
-                >
-                  <option value="All">All Authors</option>
-                  {allAuthors.map(author => (
-                    <option key={author} value={author}>{author}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Sort */}
-              <div className="flex items-center gap-2" role="group" aria-label="Sort options">
-                <label htmlFor="sort-by" className="text-sm text-[var(--text-tertiary)]">Sort by:</label>
-                <select
-                  id="sort-by"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as "order" | "year" | "title" | "type")}
-                  className="px-3 py-2 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm font-medium text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] appearance-none pr-8"
-                >
-                  <option value="order">Order</option>
-                  <option value="year">Year</option>
-                  <option value="title">Title</option>
-                  <option value="type">Type</option>
-                </select>
-                <button
-                  type="button"
-                  onClick={toggleSortOrder}
-                  className="p-2 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/50 transition-all duration-200"
-                  aria-label={sortOrder === "asc" ? "Sort descending" : "Sort ascending"}
-                >
-                  {sortOrder === "asc" ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            {/* Active Filters */}
-            {hasActiveFilters && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                className="flex flex-wrap items-center gap-3"
-              >
-                <span className="text-sm text-[var(--text-tertiary)]">Active filters:</span>
-                {selectedYear !== "All" && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 rounded-full text-sm">
-                    Year: {selectedYear}
-                    <button type="button" onClick={() => setSelectedYear("All")} className="hover:bg-[var(--accent-primary)]/20 rounded-full p-0.5" aria-label="Remove year filter"><X className="w-3.5 h-3.5" /></button>
-                  </span>
-                )}
-                {selectedType !== "All" && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 rounded-full text-sm">
-                    Type: {selectedType}
-                    <button type="button" onClick={() => setSelectedType("All")} className="hover:bg-[var(--accent-primary)]/20 rounded-full p-0.5" aria-label="Remove type filter"><X className="w-3.5 h-3.5" /></button>
-                  </span>
-                )}
-                {selectedAuthor !== "All" && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 rounded-full text-sm">
-                    Author: {selectedAuthor}
-                    <button type="button" onClick={() => setSelectedAuthor("All")} className="hover:bg-[var(--accent-primary)]/20 rounded-full p-0.5" aria-label="Remove author filter"><X className="w-3.5 h-3.5" /></button>
-                  </span>
-                )}
-                {searchQuery && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 rounded-full text-sm">
-                    Search: "{searchQuery}"
-                    <button type="button" onClick={() => setSearchQuery("")} className="hover:bg-[var(--accent-primary)]/20 rounded-full p-0.5" aria-label="Remove search filter"><X className="w-3.5 h-3.5" /></button>
-                  </span>
-                )}
-                <button type="button" onClick={() => { setSelectedYear("All"); setSelectedType("All"); setSelectedAuthor("All"); setSearchQuery(""); }} className="text-sm text-[var(--text-tertiary)] hover:text-[var(--accent-primary)] transition-colors">Clear all</button>
-              </motion.div>
-            )}
+            <SearchBar
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder="Search publications by title, author, journal, or keyword..."
+              label="Search publications"
+              className="mx-auto max-w-2xl"
+              filters={publicationFilters}
+            />
           </motion.div>
         </div>
       </section>
 
-      {/* Results Count */}
-      <div className="px-4 md:px-8 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      {/* ==========================================
+          RESULTS COUNT
+      ========================================== */}
+
+      <div className="flex flex-col gap-2 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between md:px-8">
         <p className="text-sm text-[var(--text-tertiary)]" aria-live="polite">
           Showing <strong>{filteredPublications.length}</strong> of <strong>{publications.length}</strong> publications
         </p>
       </div>
 
-      {/* Publications List */}
+      {/* ==========================================
+          PUBLICATIONS LIST
+      ========================================== */}
+
       <section className="py-8 lg:py-16" aria-labelledby="publications-list-title">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
+
           {filteredPublications.length === 0 ? (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-center py-20"
+              className="py-20 text-center"
             >
-              <BookOpen className="w-16 h-16 mx-auto mb-4 text-[var(--text-tertiary)]/50" aria-hidden="true" />
-              <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)] mb-2">No Publications Found</h2>
-              <p className="text-[var(--text-secondary)]">Try adjusting your filters or search query.</p>
-              <button type="button" onClick={() => { setSelectedYear("All"); setSelectedType("All"); setSelectedAuthor("All"); setSearchQuery(""); }} className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[var(--accent-primary)] text-white font-medium rounded-lg hover:bg-[var(--accent-primary)]/90 transition-all duration-200"><X className="w-4 h-4" /> Clear All Filters</button>
+              <BookOpen className="mx-auto mb-4 h-16 w-16 text-[var(--text-tertiary)]/50" aria-hidden="true" />
+
+              <h2 id="publications-list-title" className="mb-2 font-serif text-2xl font-medium text-[var(--text-primary)]">
+                No Publications Found
+              </h2>
+
+              <p className="text-[var(--text-secondary)]">
+                Try adjusting your filters or search query.
+              </p>
+
+              <button type="button" onClick={resetPublicationSearch} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 py-2 font-medium text-white transition-all duration-200 hover:bg-[var(--accent-primary)]/90">
+                <X className="h-4 w-4" />
+                Clear All Filters
+              </button>
             </motion.div>
           ) : (
             <div className="space-y-4">

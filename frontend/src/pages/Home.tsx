@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import {Link} from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { ArrowRight, ChevronRight, Award, Users, BookOpen } from "lucide-react";
 import { PersonCard } from "@/components/PersonCard";
@@ -9,6 +9,7 @@ import { HeroIllustration } from "@/assets/svg/hero-illustration";
 import { PublicationCard } from "@/components/PublicationCard";
 import { NewsCard } from "@/components/NewsCard";
 import { ContentImage } from "@/components/ContentImage";
+import AnimatedButton from "@/components/AnimatedButton";
 import { useProjects, usePublications, usePeople, useNews, useResearchAreas, useSettings, useHome } from "@/lib/useContent";
 
 function StatCounter({ value, suffix }: { value: number; suffix?: string }) {
@@ -51,6 +52,7 @@ function StatCounter({ value, suffix }: { value: number; suffix?: string }) {
 
 
 export function Home() {
+  const navigate = useNavigate();
   const projects = useProjects();
   const publications = usePublications();
   const people = usePeople();
@@ -84,7 +86,7 @@ export function Home() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.1 }}
-                className="font-serif text-5xl md:text-6xl lg:text-7xl font-medium leading-[1.1] text-[var(--text-primary)] tracking-tight text-balance"
+                className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium leading-[1.1] text-[var(--text-primary)] tracking-tight text-balance"
               >
                 Engineering Intelligent Systems
                 <br />
@@ -106,20 +108,13 @@ export function Home() {
                 transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.3 }}
                 className="flex flex-wrap gap-4"
               >
-                <Link
-                  to="/join"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--accent-primary)] text-white font-medium rounded-lg hover:bg-[var(--accent-primary)]/90 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
-                >
-                  Join Our Lab
-                  <ArrowRight className="w-5 h-5" aria-hidden="true" />
-                </Link>
-                <Link
-                  to="/research"
-                  className="inline-flex items-center gap-2 px-6 py-3 border border-[var(--border-primary)] text-[var(--text-primary)] font-medium rounded-lg hover:bg-[var(--bg-tertiary)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
-                >
-                  Explore Research
-                  <ChevronRight className="w-5 h-5" aria-hidden="true" />
-                </Link>
+                <AnimatedButton
+                  title="Explore Our Research"
+                  hoverColor="var(--accent-primary)"
+                  textColor="var(--text-primary)"
+                  hoverTextColor="#ffffff"
+                  onClick={() => navigate("/research")}
+                />
               </motion.div>
 
               <motion.div

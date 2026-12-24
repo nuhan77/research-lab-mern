@@ -78,7 +78,7 @@ export function AdminLayout() {
       {/* Main column */}
       <div className="md:pl-60">
         {/* Topbar */}
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[var(--border-primary)] bg-[var(--bg-secondary)] px-6 py-3">
+        <header className="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-[var(--border-primary)] bg-[var(--bg-secondary)] px-6 py-3">
           <p className="text-sm text-[var(--text-tertiary)]">
             Admin / Content Management
           </p>

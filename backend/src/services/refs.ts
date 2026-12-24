@@ -32,7 +32,27 @@ async function idsOfSlug(
   return slugs.map((s) => bySlug.get(s)!._id);
 }
 
-export const teamMemberIds = (slugs: string[]) => idsOfSlug(TeamMember, slugs);
+export async function teamMemberIds(values: string[]): Promise<Types.ObjectId[]> {
+  if (!values.length) return [];
+  const docs = await TeamMember.find(
+    { $or: [{ slug: { $in: values } }, { name: { $in: values } }] },
+    "slug name"
+  );
+  const byKey = new Map<string, Types.ObjectId>();
+  for (const d of docs) {
+    byKey.set(d.slug, d._id);
+    if ((d as any).name) byKey.set((d as any).name, d._id);
+  }
+  const unknown = values.filter((v) => !byKey.has(v));
+  if (unknown.length) {
+    throw ApiError.badRequest(
+      `Unknown person${unknown.length > 1 ? "s" : ""}: ${unknown.join(", ")}`,
+      "unknown_ref",
+      unknown
+    );
+  }
+  return values.map((v) => byKey.get(v)!);
+}
 export const projectIds = (slugs: string[]) => idsOfSlug(Project, slugs);
 export const publicationIds = (slugs: string[]) => idsOfSlug(Publication, slugs);
 export const researchAreaIds = (slugs: string[]) =>

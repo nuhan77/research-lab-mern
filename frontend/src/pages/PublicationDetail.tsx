@@ -1,4 +1,4 @@
-
+﻿
 import { useParams, Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -21,6 +21,7 @@ import {
 
 import { PublicationCard } from "@/components/PublicationCard";
 import { PersonCard } from "@/components/PersonCard";
+import { getAuthorName, getAuthorNames } from "@/utils/authors";
 
 /* =========================================
    ANIMATED PUBLICATION SVG
@@ -416,11 +417,12 @@ export function PublicationDetail() {
 
   if (!pub) return null;
 
-  const pubAuthors = pub.authors.map((authorName) => {
-    const person = people.find((p) => p.name === authorName);
+  const pubAuthors = (Array.isArray(pub.authors) ? pub.authors : []).map((author) => {
+    const name = getAuthorName(author);
+    const person = people.find((p) => p.name === name);
 
     return {
-      name: authorName,
+      name,
       person,
     };
   });
@@ -453,7 +455,7 @@ export function PublicationDetail() {
     pub.pages ? `Pages ${pub.pages}` : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(" Â· ");
 
   const pdfHref =
     pub.pdfUrl?.trim() ||
@@ -577,7 +579,7 @@ export function PublicationDetail() {
                 </p>
 
                 <p className="text-sm md:text-base leading-relaxed text-[var(--text-secondary)]">
-                  {pub.authors.join(", ")}
+                  {getAuthorNames(pub.authors).join(", ")}
                 </p>
               </div>
 
@@ -778,7 +780,7 @@ export function PublicationDetail() {
                   </h2>
 
                   <span className="text-xs px-2.5 py-1 rounded-full bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] font-medium">
-                    {pub.authors.length}
+                    {pubAuthors.length}
                   </span>
                 </div>
 
@@ -795,7 +797,7 @@ export function PublicationDetail() {
                 ) : (
                   <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-primary)] p-6">
                     <p className="text-[var(--text-secondary)] leading-relaxed">
-                      {pub.authors.join(", ")}
+                      {getAuthorNames(pub.authors).join(", ")}
                     </p>
                   </div>
                 )}
@@ -807,7 +809,7 @@ export function PublicationDetail() {
                         All authors:{" "}
                       </span>
 
-                      {pub.authors.join(", ")}
+                      {getAuthorNames(pub.authors).join(", ")}
                     </p>
                   )}
               </motion.div>

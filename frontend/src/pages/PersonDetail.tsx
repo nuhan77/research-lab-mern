@@ -27,10 +27,14 @@ export function PersonDetail() {
 
   if (!person) return null;
 
+  const surname = person.name.split(/\s+/).pop() || person.name;
   const personPublications = publications.filter((p) =>
-    p.authors.some((author) => author.includes(person.name.split(/\s+/).pop() || person.name))
+    Array.isArray(p.authors) && p.authors.some((author) => {
+      const name = typeof author === "string" ? author : (author && typeof author === "object" && "name" in author ? String((author as { name: unknown }).name ?? "") : "");
+      return name.includes(surname);
+    })
   );
-  const personProjects = projects.filter(p => p.teamMembers.includes(person.id));
+  const personProjects = projects.filter((p) => Array.isArray(p.teamMembers) && p.teamMembers.includes(person.id));
 
   return (
     <>

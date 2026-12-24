@@ -3,29 +3,88 @@
 import { useState, useMemo } from "react";
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
-import { X, Search, Zap, ArrowRight } from "lucide-react";
+import { X, Zap, ArrowRight } from "lucide-react";
 import { useContent, useGallery } from "@/lib/useContent";
 import { NewsCard } from "@/components/NewsCard";
+import { SearchBar } from "@/components/filters";
 
 const GALLERY_PREVIEW_COUNT = 6;
+type NewsSort = "latest" | "oldest" | "this-year" | "this-month";
 
 export function News() {
   const { news, newsCategories } = useContent();
   const gallery = useGallery();
   const [selectedCategory, setSelectedCategory] = useState<string>(newsCategories[0]);
+  const [sort, setSort] = useState<NewsSort>("latest");
   const [searchQuery, setSearchQuery] = useState("");
 
+  const filters = [
+    {
+      id: "category",
+      label: "Category",
+      value: selectedCategory,
+      defaultValue: "All",
+      description: "Filter news and events by category.",
+      options: [...new Set(newsCategories)].map((category) => ({
+        label: category,
+        value: category,
+      })),
+      onChange: setSelectedCategory,
+    },
+    {
+      id: "sort",
+      label: "Sort results",
+      value: sort,
+      defaultValue: "latest",
+      description: "Choose how news and event results are ordered.",
+      options: [
+        { label: "Latest", value: "latest" },
+        { label: "Oldest", value: "oldest" },
+        { label: "This year", value: "this-year" },
+        { label: "This month", value: "this-month" },
+      ],
+      onChange: (value: string) => setSort(value as NewsSort),
+    },
+  ];
+
   const filteredNews = useMemo(() => {
-    return news.filter((item) => {
-      const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
+
+    const filtered = news.filter((item) => {
+      const matchesCategory =
+        selectedCategory === "All" || item.category === selectedCategory;
       const matchesSearch =
         searchQuery === "" ||
         item.title.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesCategory && matchesSearch;
+      const matchesPeriod =
+        sort !== "this-year" &&
+        sort !== "this-month"
+          ? true
+          : (() => {
+              const itemDate = new Date(item.date);
+              if (Number.isNaN(itemDate.getTime())) return false;
+              if (sort === "this-year") {
+                return itemDate.getFullYear() === currentYear;
+              }
+              return (
+                itemDate.getFullYear() === currentYear &&
+                itemDate.getMonth() === currentMonth
+              );
+            })();
+      return matchesCategory && matchesSearch && matchesPeriod;
     });
-  }, [news, selectedCategory, searchQuery]);
 
-  const hasActiveFilters = selectedCategory !== "All" || searchQuery !== "";
+    const isOldest = sort === "oldest";
+    return [...filtered].sort((a, b) => {
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+      const safeA = Number.isNaN(dateA) ? 0 : dateA;
+      const safeB = Number.isNaN(dateB) ? 0 : dateB;
+      return isOldest ? safeA - safeB : safeB - safeA;
+    });
+  }, [news, selectedCategory, searchQuery, sort]);
 
   return (
     <>
@@ -48,63 +107,26 @@ export function News() {
         </div>
       </section>
 
-      {/* Filters */}
+      {/* Search and filters */}
       <section className="py-8 lg:py-12" aria-labelledby="filters-title">
         <div className="mx-auto max-w-[1400px] px-4 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="space-y-6"
           >
-            <div className="relative max-w-xl">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-tertiary)]" />
-              <input
-                type="search"
-                placeholder="Search news by title..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent"
-                aria-label="Search news"
-              />
-            </div>
+            <h2 id="filters-title" className="sr-only">
+              Search and filter news and events
+            </h2>
 
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Category filter">
-              {newsCategories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 ${selectedCategory === cat ? "bg-[var(--accent-primary)] text-white" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border border-[var(--border-primary)] hover:border-[var(--accent-primary)]/50"}`}
-                  aria-pressed={selectedCategory === cat}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-
-            {hasActiveFilters && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                className="flex flex-wrap items-center gap-3"
-              >
-                <span className="text-sm text-[var(--text-tertiary)]">Active filters:</span>
-                {selectedCategory !== "All" && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 rounded-full text-sm">
-                    {selectedCategory}
-                    <button type="button" onClick={() => setSelectedCategory("All")} className="hover:bg-[var(--accent-primary)]/20 rounded-full p-0.5"><X className="w-3.5 h-3.5" /></button>
-                  </span>
-                )}
-                {searchQuery && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 rounded-full text-sm">
-                    Search: "{searchQuery}"
-                    <button type="button" onClick={() => setSearchQuery("")} className="hover:bg-[var(--accent-primary)]/20 rounded-full p-0.5"><X className="w-3.5 h-3.5" /></button>
-                  </span>
-                )}
-                <button type="button" onClick={() => { setSelectedCategory("All"); setSearchQuery(""); }} className="text-sm text-[var(--text-tertiary)] hover:text-[var(--accent-primary)]">Clear all</button>
-              </motion.div>
-            )}
+            <SearchBar
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder="Search news by title..."
+              label="Search news"
+              className="mx-auto max-w-2xl"
+              filters={filters}
+            />
           </motion.div>
         </div>
       </section>
@@ -124,7 +146,7 @@ export function News() {
               <Zap className="w-16 h-16 mx-auto mb-4 text-[var(--text-tertiary)]/50" />
               <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)] mb-2">No News Found</h2>
               <p className="text-[var(--text-secondary)]">Try adjusting your filters or search query.</p>
-              <button type="button" onClick={() => { setSelectedCategory("All"); setSearchQuery(""); }} className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[var(--accent-primary)] text-white font-medium rounded-lg hover:bg-[var(--accent-primary)]/90"><X className="w-4 h-4" /> Clear All Filters</button>
+              <button type="button" onClick={() => { setSelectedCategory("All"); setSort("latest"); setSearchQuery(""); }} className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[var(--accent-primary)] text-white font-medium rounded-lg hover:bg-[var(--accent-primary)]/90"><X className="w-4 h-4" /> Clear All Filters</button>
             </motion.div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
